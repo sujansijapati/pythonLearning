@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -10,12 +10,14 @@ import HomePage from "@/pages/HomePage";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
 import ReviewsPage from "@/pages/ReviewsPage";
+import ProjectsPage from "@/pages/ProjectsPage";
+import AIAssistantPage from "@/pages/AIAssistantPage";
 import AuthPage from "@/pages/AuthPage";
+import AdminPage from "@/pages/AdminPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-// Auth Context
 const AuthContext = createContext(null);
 
 export const useAuth = () => {
@@ -24,7 +26,6 @@ export const useAuth = () => {
   return context;
 };
 
-// API instance with auth
 export const apiClient = axios.create({
   baseURL: API,
   headers: { "Content-Type": "application/json" },
@@ -47,7 +48,6 @@ apiClient.interceptors.response.use(
   }
 );
 
-// Auth Provider
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,9 +55,7 @@ const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initAuth = async () => {
       const token = localStorage.getItem("token");
-      const savedUser = localStorage.getItem("user");
-
-      if (token && savedUser) {
+      if (token) {
         try {
           const response = await apiClient.get("/auth/me");
           setUser(response.data);
@@ -69,7 +67,6 @@ const AuthProvider = ({ children }) => {
       }
       setLoading(false);
     };
-
     initAuth();
   }, []);
 
@@ -89,7 +86,7 @@ const AuthProvider = ({ children }) => {
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(userData));
     setUser(userData);
-    toast.success("Account created successfully!");
+    toast.success("Account created!");
     return userData;
   };
 
@@ -97,14 +94,30 @@ const AuthProvider = ({ children }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setUser(null);
-    toast.success("Logged out successfully");
+    toast.success("Logged out");
   };
 
+  const isAdmin = user?.role === "admin";
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );
+};
+
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen bg-[#09090b] flex items-center justify-center"><div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /></div>;
+  if (!user) return <Navigate to="/auth" replace />;
+  return children;
+};
+
+const AdminRoute = ({ children }) => {
+  const { user, loading, isAdmin } = useAuth();
+  if (loading) return <div className="min-h-screen bg-[#09090b] flex items-center justify-center"><div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" /></div>;
+  if (!user || !isAdmin) return <Navigate to="/" replace />;
+  return children;
 };
 
 function App() {
@@ -117,7 +130,10 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/ai" element={<ProtectedRoute><AIAssistantPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
           </Routes>
           <Toaster position="top-right" richColors />
         </div>
