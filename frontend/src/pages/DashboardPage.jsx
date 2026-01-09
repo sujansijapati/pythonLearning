@@ -55,7 +55,7 @@ const DashboardPage = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/");
+    navigate("/", { replace: true });
   };
 
   const getActivityIcon = (type) => {

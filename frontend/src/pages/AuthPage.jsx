@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/App";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,12 @@ const AuthPage = () => {
   const [signupData, setSignupData] = useState({ name: "", email: "", password: "", confirmPassword: "" });
 
   // Redirect if already logged in
-  if (user) {
-    const from = location.state?.from?.pathname || "/dashboard";
-    navigate(from, { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (user) {
+      const from = location.state?.from?.pathname || "/dashboard";
+      navigate(from, { replace: true });
+    }
+  }, [user, navigate, location]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
