@@ -215,8 +215,8 @@ const DashboardPage = () => {
           ) : (
             <>
               {/* Stats Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="stats-grid">
+                <Card data-testid="stat-card-activities" className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center">
@@ -232,7 +232,7 @@ const DashboardPage = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
+                <Card data-testid="stat-card-notifications" className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
@@ -249,7 +249,7 @@ const DashboardPage = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
+                <Card data-testid="stat-card-days" className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center">
@@ -261,7 +261,7 @@ const DashboardPage = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
+                <Card data-testid="stat-card-profile" className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center">
