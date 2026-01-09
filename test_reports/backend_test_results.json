@@ -1,0 +1,94 @@
+{
+  "summary": {
+    "tests_run": 14,
+    "tests_passed": 13,
+    "success_rate": 92.85714285714286,
+    "timestamp": "2026-01-09T14:01:17.246679"
+  },
+  "results": [
+    {
+      "test": "API Root",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:16.345988"
+    },
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:16.386945"
+    },
+    {
+      "test": "User Signup",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:16.680809"
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:16.938102"
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:16.974675"
+    },
+    {
+      "test": "Update Profile",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.007714"
+    },
+    {
+      "test": "Update Settings",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.043325"
+    },
+    {
+      "test": "Get Activities",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.082474"
+    },
+    {
+      "test": "Create Activity",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.113633"
+    },
+    {
+      "test": "Get Notifications",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.143189"
+    },
+    {
+      "test": "Mark All Notifications Read",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.180892"
+    },
+    {
+      "test": "Get User Stats",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:01:17.214940"
+    },
+    {
+      "test": "Stats Structure",
+      "success": true,
+      "details": "All required fields present",
+      "timestamp": "2026-01-09T14:01:17.215377"
+    },
+    {
+      "test": "Unauthorized Profile Access",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:01:17.246038"
+    }
+  ]
+}
