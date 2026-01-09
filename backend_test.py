@@ -367,6 +367,7 @@ class DashboardAPITester:
             self.test_activities_endpoints,
             self.test_notifications_endpoints,
             self.test_stats_endpoint,
+            self.test_ai_endpoints,
             self.test_unauthorized_access
         ]
         
