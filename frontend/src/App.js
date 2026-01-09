@@ -12,6 +12,7 @@ import DashboardPage from "@/pages/DashboardPage";
 import ProfilePage from "@/pages/ProfilePage";
 import SettingsPage from "@/pages/SettingsPage";
 import ActivitiesPage from "@/pages/ActivitiesPage";
+import AIAssistantPage from "@/pages/AIAssistantPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
@@ -171,6 +172,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ActivitiesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/ai"
+              element={
+                <ProtectedRoute>
+                  <AIAssistantPage />
                 </ProtectedRoute>
               }
             />
