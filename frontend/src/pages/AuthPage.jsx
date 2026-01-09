@@ -15,6 +15,8 @@ const AuthPage = () => {
   const { login, signup, user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
+  const [loginData, setLoginData] = useState({ email: "", password: "" });
+  const [signupData, setSignupData] = useState({ name: "", email: "", password: "", confirmPassword: "" });
 
   // Redirect if already logged in
   if (user) {
@@ -22,9 +24,6 @@ const AuthPage = () => {
     navigate(from, { replace: true });
     return null;
   }
-
-  const [loginData, setLoginData] = useState({ email: "", password: "" });
-  const [signupData, setSignupData] = useState({ name: "", email: "", password: "", confirmPassword: "" });
 
   const handleLogin = async (e) => {
     e.preventDefault();
