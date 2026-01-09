@@ -362,14 +362,16 @@ class PortfolioAPITester:
         """Clean up test data"""
         print("\n🧹 Cleaning up test data...")
         
-        # Delete test review if it exists
-        if hasattr(self, 'review_id'):
+        # Delete test review if it exists and we have a token
+        if hasattr(self, 'review_id') and self.token:
             success, _ = self.run_test(
                 "Delete Test Review",
                 "DELETE",
                 "reviews",
                 200
             )
+        else:
+            print("⏭️  Skipping cleanup - no review to delete or no auth token")
 
     def run_all_tests(self):
         """Run all API tests"""
