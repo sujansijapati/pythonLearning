@@ -342,6 +342,15 @@ const DashboardPage = () => {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Button
+                      data-testid="quick-ai-assistant-btn"
+                      variant="outline"
+                      onClick={() => navigate("/ai")}
+                      className="w-full justify-start gap-3 border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 hover:text-white"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      AI Assistant
+                    </Button>
+                    <Button
                       data-testid="quick-edit-profile-btn"
                       variant="outline"
                       onClick={() => navigate("/profile")}
