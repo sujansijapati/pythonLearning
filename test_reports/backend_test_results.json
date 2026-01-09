@@ -1,94 +1,124 @@
 {
   "summary": {
-    "tests_run": 14,
-    "tests_passed": 13,
-    "success_rate": 92.85714285714286,
-    "timestamp": "2026-01-09T14:01:17.246679"
+    "tests_run": 19,
+    "tests_passed": 17,
+    "success_rate": 89.47368421052632,
+    "timestamp": "2026-01-09T14:14:58.333798"
   },
   "results": [
     {
       "test": "API Root",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:16.345988"
+      "timestamp": "2026-01-09T14:14:36.339987"
     },
     {
       "test": "Health Check",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:16.386945"
+      "timestamp": "2026-01-09T14:14:36.394768"
     },
     {
       "test": "User Signup",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:16.680809"
+      "timestamp": "2026-01-09T14:14:36.652613"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:16.938102"
+      "timestamp": "2026-01-09T14:14:36.910431"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:16.974675"
+      "timestamp": "2026-01-09T14:14:36.995444"
     },
     {
       "test": "Update Profile",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.007714"
+      "timestamp": "2026-01-09T14:14:37.034020"
     },
     {
       "test": "Update Settings",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.043325"
+      "timestamp": "2026-01-09T14:14:37.067079"
     },
     {
       "test": "Get Activities",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.082474"
+      "timestamp": "2026-01-09T14:14:37.101568"
     },
     {
       "test": "Create Activity",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.113633"
+      "timestamp": "2026-01-09T14:14:37.148363"
     },
     {
       "test": "Get Notifications",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.143189"
+      "timestamp": "2026-01-09T14:14:37.179103"
     },
     {
       "test": "Mark All Notifications Read",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.180892"
+      "timestamp": "2026-01-09T14:14:37.213687"
     },
     {
       "test": "Get User Stats",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:01:17.214940"
+      "timestamp": "2026-01-09T14:14:37.261749"
     },
     {
       "test": "Stats Structure",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-01-09T14:01:17.215377"
+      "timestamp": "2026-01-09T14:14:37.262202"
+    },
+    {
+      "test": "AI Text Generation",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:14:39.161051"
+    },
+    {
+      "test": "AI Code Generation",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:14:41.773744"
+    },
+    {
+      "test": "AI Image Generation",
+      "success": false,
+      "details": "Exception: HTTPSConnectionPool(host='signup-hub-6.preview.emergentagent.com', port=443): Read timed out. (read timeout=10)",
+      "timestamp": "2026-01-09T14:14:51.818233"
+    },
+    {
+      "test": "Get AI Sessions",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:14:58.223426"
+    },
+    {
+      "test": "Get Chat History",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:14:58.297422"
     },
     {
       "test": "Unauthorized Profile Access",
       "success": false,
       "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:01:17.246038"
+      "timestamp": "2026-01-09T14:14:58.333129"
     }
   ]
 }
