@@ -304,13 +304,26 @@ class DashboardAPITester:
             "session_id": session_id
         }
         
-        success3, response3 = self.run_test(
-            "AI Image Generation",
-            "POST",
-            "ai/image",
-            200,
-            data=image_request
-        )
+        # Use longer timeout for image generation
+        url = f"{self.api_url}/ai/image"
+        test_headers = {'Content-Type': 'application/json'}
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        try:
+            response = requests.post(url, json=image_request, headers=test_headers, timeout=90)
+            success3 = response.status_code == 200
+            details = f"Status: {response.status_code}"
+            if not success3:
+                try:
+                    error_data = response.json()
+                    details += f", Response: {error_data}"
+                except:
+                    details += f", Response: {response.text[:200]}"
+            self.log_test("AI Image Generation", success3, details)
+        except Exception as e:
+            self.log_test("AI Image Generation", False, f"Exception: {str(e)}")
+            success3 = False
         
         # Test get AI sessions
         success4, response4 = self.run_test(
