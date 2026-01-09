@@ -258,6 +258,80 @@ class DashboardAPITester:
         
         return success
 
+    def test_ai_endpoints(self):
+        """Test AI Assistant endpoints"""
+        print("\n🔍 Testing AI Assistant Endpoints...")
+        
+        # Test AI text generation
+        text_request = {
+            "prompt": "Write a short hello world message",
+            "type": "text"
+        }
+        
+        success1, response1 = self.run_test(
+            "AI Text Generation",
+            "POST",
+            "ai/chat",
+            200,
+            data=text_request
+        )
+        
+        session_id = None
+        if success1 and response1:
+            # Extract session_id from response or generate one for next tests
+            session_id = f"{self.user_id}-test-session"
+        
+        # Test AI code generation
+        code_request = {
+            "prompt": "Write a simple Python function to add two numbers",
+            "type": "code",
+            "session_id": session_id
+        }
+        
+        success2, response2 = self.run_test(
+            "AI Code Generation",
+            "POST",
+            "ai/chat",
+            200,
+            data=code_request
+        )
+        
+        # Test AI image generation (this may take longer)
+        print("⏳ Testing AI Image Generation (may take 30-60 seconds)...")
+        image_request = {
+            "prompt": "A simple red circle on white background",
+            "type": "image",
+            "session_id": session_id
+        }
+        
+        success3, response3 = self.run_test(
+            "AI Image Generation",
+            "POST",
+            "ai/image",
+            200,
+            data=image_request
+        )
+        
+        # Test get AI sessions
+        success4, response4 = self.run_test(
+            "Get AI Sessions",
+            "GET",
+            "ai/sessions",
+            200
+        )
+        
+        # Test get chat history if we have a session
+        success5 = True
+        if session_id:
+            success5, response5 = self.run_test(
+                "Get Chat History",
+                "GET",
+                f"ai/history/{session_id}",
+                200
+            )
+        
+        return success1 and success2 and success3 and success4 and success5
+
     def test_unauthorized_access(self):
         """Test unauthorized access"""
         print("\n🔍 Testing Unauthorized Access...")
