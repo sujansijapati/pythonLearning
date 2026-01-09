@@ -1,91 +1,85 @@
-# Nexus Personal Dashboard - Product Requirements Document
+# Sujan Sijapati Portfolio Website - PRD
 
 ## Original Problem Statement
-Build a fully functional website with user signup/account creation, top features, and AI agent that can generate text, images, videos, and code.
+Transform the Nexus dashboard into a personal portfolio website for Sujan Sijapati with:
+- Home, About, Contact pages
+- Reviews section where logged-in users can post reviews
+- Social media links (Facebook, Instagram, GitHub, WhatsApp)
+- Location map for Northampton NN1 4DX
 
 ## What's Been Implemented (January 9, 2026)
 
-### Core Features
-- **User Authentication**: Secure signup/login with JWT tokens
-- **Personal Dashboard**: Stats cards, recent activity, notifications
-- **Profile Management**: Edit name, bio, avatar URL with completion tracking
-- **Settings Page**: Notification preferences, dark mode toggle, security status
-- **Activity Tracking**: Automatic logging of user actions
-- **Notifications System**: Welcome messages, activity notifications
+### Pages
+- **Home Page**: Hero section with name, intro, social links, skills overview
+- **About Page**: Education details (BSc Web Development & Cyber Security at University of Northampton), skills grid, interests
+- **Contact Page**: Contact form, email/WhatsApp/location info, social media links, Google Maps embed
+- **Reviews Page**: Star rating system, review stats, user review submission (requires login)
+- **Auth Page**: Login/Signup for review functionality
 
-### AI Assistant Features (NEW)
-- **Text Generation**: GPT-5.2 powered conversational AI
-- **Code Generation**: Expert programmer mode with syntax highlighting
-- **Image Generation**: GPT-Image-1 for creating images from prompts
-- **Video Generation**: Sora-2 for text-to-video (2-5 min processing)
-- **Chat History**: Persistent sessions saved to MongoDB
-- **Multi-session Support**: Create, switch, and delete chat sessions
+### Features
+- **Social Media Integration**:
+  - Facebook: https://facebook.com/sujansijapatii
+  - Instagram: https://instagram.com/sujansijapati
+  - GitHub: https://github.com/sujansijapati
+  - WhatsApp: +44 7570 503962
+
+- **Contact Info**:
+  - Email: info.sujansijapati@gmail.com
+  - WhatsApp: +44 7570 503962
+  - Location: Northampton, NN1 4DX, UK
+
+- **Reviews System**:
+  - Users must sign up/login to post reviews
+  - Star rating (1-5 stars)
+  - Review title and content
+  - Edit/Delete own review
+  - Rating distribution chart
 
 ### Tech Stack
-- **Frontend**: React 19, Tailwind CSS, Shadcn UI components
-- **Backend**: FastAPI (Python), JWT authentication
-- **Database**: MongoDB (users, activities, notifications, chat_messages, video_jobs)
-- **AI**: Emergent LLM Key (GPT-5.2, GPT-Image-1, Sora-2)
-- **Theme**: "Electric Midnight" dark theme with indigo/purple accents
+- **Frontend**: React 19, Tailwind CSS, Shadcn UI
+- **Backend**: FastAPI (Python)
+- **Database**: MongoDB
+- **Theme**: Dark theme with indigo/purple accents
 
 ### API Endpoints
-#### Auth & User
-- `POST /api/auth/signup` - Create new account
-- `POST /api/auth/login` - Login with credentials
+- `POST /api/auth/signup` - User registration
+- `POST /api/auth/login` - User login
 - `GET /api/auth/me` - Get current user
-- `PUT /api/profile` - Update profile
-- `PUT /api/settings` - Update settings
-
-#### Activities & Notifications
-- `GET /api/activities` - Get user activities
-- `GET /api/notifications` - Get notifications
-- `PUT /api/notifications/{id}/read` - Mark notification read
-- `PUT /api/notifications/read-all` - Mark all read
-- `GET /api/stats` - Get dashboard stats
-
-#### AI Assistant (NEW)
-- `POST /api/ai/chat` - Generate text/code response
-- `POST /api/ai/image` - Generate image
-- `POST /api/ai/video` - Start video generation job
-- `GET /api/ai/video/{job_id}/status` - Check video status
-- `GET /api/ai/history/{session_id}` - Get chat history
-- `GET /api/ai/sessions` - List chat sessions
-- `DELETE /api/ai/sessions/{session_id}` - Delete session
+- `GET /api/reviews` - Get all reviews
+- `POST /api/reviews` - Create review (auth required)
+- `PUT /api/reviews` - Update review (auth required)
+- `DELETE /api/reviews` - Delete review (auth required)
+- `GET /api/reviews/stats` - Get review statistics
+- `POST /api/contact` - Submit contact form
 
 ## User Personas
-1. **Personal Users**: Individuals wanting to manage their digital profile
-2. **Creative Users**: People using AI to generate content (text, images, videos)
-3. **Developers**: Users generating code snippets and solutions
+1. **Visitors**: People viewing portfolio, checking skills and background
+2. **Contacts**: People wanting to reach out via form, email, or WhatsApp
+3. **Reviewers**: People who know Sujan and want to leave a review
 
 ## Prioritized Backlog
 
 ### P0 (Completed)
-- [x] User authentication (signup/login)
-- [x] Dashboard with stats
-- [x] Profile management
-- [x] Settings page
-- [x] Activity tracking
-- [x] Notifications system
-- [x] AI Text/Code generation
-- [x] AI Image generation
-- [x] AI Video generation
-- [x] Chat session management
+- [x] Home page with personal branding
+- [x] About page with education & skills
+- [x] Contact page with form & social links
+- [x] Reviews system with authentication
+- [x] Location map integration
+- [x] WhatsApp click-to-chat
 
 ### P1 (Next Phase)
-- [ ] Password reset/forgot password
-- [ ] Email verification
-- [ ] Profile image upload (file upload vs URL)
-- [ ] AI conversation memory (context across sessions)
+- [ ] Add portfolio/projects section
+- [ ] Blog section for articles
+- [ ] Profile photo/avatar
+- [ ] Download CV button
 
 ### P2 (Future)
-- [ ] Data export
-- [ ] Account deletion
-- [ ] Social login (Google, GitHub)
-- [ ] AI audio generation/transcription
-- [ ] Share generated content publicly
+- [ ] Dark/Light theme toggle
+- [ ] Multi-language support
+- [ ] Analytics dashboard
+- [ ] Email notifications for new contacts
 
 ## Next Action Items
-1. Add password reset functionality
-2. Implement longer timeout for image generation in UI
-3. Add loading states for video generation progress
-4. Create user onboarding tour for AI features
+1. Add a Projects/Portfolio section to showcase work
+2. Add a downloadable CV/Resume
+3. Consider adding a blog section
