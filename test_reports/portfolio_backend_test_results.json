@@ -1,184 +1,214 @@
 {
   "summary": {
-    "tests_run": 29,
-    "tests_passed": 22,
-    "success_rate": 75.86206896551724,
-    "timestamp": "2026-01-09T14:40:14.036869"
+    "tests_run": 34,
+    "tests_passed": 29,
+    "success_rate": 85.29411764705883,
+    "timestamp": "2026-01-09T14:40:40.784900"
   },
   "results": [
     {
       "test": "API Root",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:12.559253"
+      "timestamp": "2026-01-09T14:40:39.356555"
     },
     {
       "test": "Health Check",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:12.590422"
+      "timestamp": "2026-01-09T14:40:39.387548"
     },
     {
       "test": "API Root Message",
       "success": true,
       "details": "Contains portfolio branding",
-      "timestamp": "2026-01-09T14:40:12.590827"
+      "timestamp": "2026-01-09T14:40:39.387959"
     },
     {
       "test": "User Signup",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:12.854597"
+      "timestamp": "2026-01-09T14:40:39.643908"
     },
     {
       "test": "Signup Response Structure",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-01-09T14:40:12.855197"
+      "timestamp": "2026-01-09T14:40:39.644520"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.117476"
+      "timestamp": "2026-01-09T14:40:39.935861"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.153659"
+      "timestamp": "2026-01-09T14:40:39.968580"
     },
     {
       "test": "User Data Consistency",
       "success": true,
       "details": "Email matches",
-      "timestamp": "2026-01-09T14:40:13.154083"
+      "timestamp": "2026-01-09T14:40:39.968975"
     },
     {
       "test": "Get Review Stats (No Auth)",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.188886"
+      "timestamp": "2026-01-09T14:40:40.002343"
     },
     {
       "test": "Review Stats Structure",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-01-09T14:40:13.189318"
+      "timestamp": "2026-01-09T14:40:40.002778"
     },
     {
       "test": "Get All Reviews (No Auth)",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.220429"
+      "timestamp": "2026-01-09T14:40:40.032368"
     },
     {
       "test": "Get My Review",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.255989"
+      "timestamp": "2026-01-09T14:40:40.065801"
     },
     {
       "test": "Create Review",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.298872"
+      "timestamp": "2026-01-09T14:40:40.139401"
     },
     {
       "test": "Review Response Structure",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-01-09T14:40:13.299312"
+      "timestamp": "2026-01-09T14:40:40.139844"
     },
     {
       "test": "Update Review",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.336436"
+      "timestamp": "2026-01-09T14:40:40.168907"
     },
     {
       "test": "Create Duplicate Review",
       "success": true,
       "details": "Status: 400",
-      "timestamp": "2026-01-09T14:40:13.370858"
+      "timestamp": "2026-01-09T14:40:40.198540"
     },
     {
       "test": "Submit Contact Message",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-01-09T14:40:13.419921"
+      "timestamp": "2026-01-09T14:40:40.227843"
     },
     {
       "test": "Contact Response Structure",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-01-09T14:40:13.420413"
+      "timestamp": "2026-01-09T14:40:40.228275"
+    },
+    {
+      "test": "Unauthorized Get Me",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:40:40.263446"
+    },
+    {
+      "test": "Unauthorized Create Review",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:40:40.295610"
+    },
+    {
+      "test": "Unauthorized Update Review",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:40:40.329788"
+    },
+    {
+      "test": "Unauthorized Delete Review",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:40:40.362409"
+    },
+    {
+      "test": "Unauthorized Get My Review",
+      "success": false,
+      "details": "Status: 403, Expected: 401, Response: {'detail': 'Not authenticated'}",
+      "timestamp": "2026-01-09T14:40:40.394171"
     },
     {
       "test": "Invalid Signup - Short Password",
       "success": true,
       "details": "Status: 422",
-      "timestamp": "2026-01-09T14:40:13.448464"
+      "timestamp": "2026-01-09T14:40:40.422361"
     },
     {
       "test": "Invalid Signup - Invalid Email",
       "success": true,
       "details": "Status: 422",
-      "timestamp": "2026-01-09T14:40:13.482436"
+      "timestamp": "2026-01-09T14:40:40.495809"
     },
     {
       "test": "Invalid Signup - Missing Name",
       "success": true,
       "details": "Status: 422",
-      "timestamp": "2026-01-09T14:40:13.558853"
+      "timestamp": "2026-01-09T14:40:40.527047"
     },
     {
       "test": "Invalid Signup - Empty Name",
       "success": true,
       "details": "Status: 422",
-      "timestamp": "2026-01-09T14:40:13.593822"
+      "timestamp": "2026-01-09T14:40:40.558147"
     },
     {
       "test": "Invalid Review - Invalid Rating High",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:13.624794"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.591417"
     },
     {
       "test": "Invalid Review - Invalid Rating Low",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:13.656722"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.624155"
     },
     {
       "test": "Invalid Review - Short Title",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:13.904889"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.656290"
     },
     {
       "test": "Invalid Review - Short Content",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:13.939060"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.683767"
     },
     {
       "test": "Invalid Review - Missing Title",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:13.970404"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.717712"
     },
     {
       "test": "Invalid Review - Missing Content",
-      "success": false,
-      "details": "Status: 403, Expected: 422, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:14.001686"
+      "success": true,
+      "details": "Status: 422",
+      "timestamp": "2026-01-09T14:40:40.754140"
     },
     {
       "test": "Delete Test Review",
-      "success": false,
-      "details": "Status: 403, Expected: 200, Response: {'detail': 'Not authenticated'}",
-      "timestamp": "2026-01-09T14:40:14.036238"
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-01-09T14:40:40.784256"
     }
   ]
 }
