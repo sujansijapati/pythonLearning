@@ -19,7 +19,8 @@ import {
   Calendar,
   CheckCircle,
   Clock,
-  Zap
+  Zap,
+  Sparkles
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -89,6 +90,7 @@ const DashboardPage = () => {
 
   const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard", active: true },
+    { icon: Sparkles, label: "AI Assistant", path: "/ai" },
     { icon: User, label: "Profile", path: "/profile" },
     { icon: Activity, label: "Activities", path: "/activities" },
     { icon: Settings, label: "Settings", path: "/settings" },
