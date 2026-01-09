@@ -309,11 +309,11 @@ class PortfolioAPITester:
         
         # Test protected endpoints without auth
         tests = [
-            ("Unauthorized Get Me", "GET", "auth/me", 401),
+            ("Unauthorized Get Me", "GET", "auth/me", 401, None),
             ("Unauthorized Create Review", "POST", "reviews", 401, {"rating": 5, "title": "Test", "content": "Test content"}),
             ("Unauthorized Update Review", "PUT", "reviews", 401, {"rating": 5, "title": "Test", "content": "Test content"}),
-            ("Unauthorized Delete Review", "DELETE", "reviews", 401),
-            ("Unauthorized Get My Review", "GET", "reviews/me", 401)
+            ("Unauthorized Delete Review", "DELETE", "reviews", 401, None),
+            ("Unauthorized Get My Review", "GET", "reviews/me", 401, None)
         ]
         
         all_success = True
