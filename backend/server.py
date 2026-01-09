@@ -1,5 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, BackgroundTasks
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -12,6 +13,8 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import jwt
 import bcrypt
+import base64
+import asyncio
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -26,6 +29,9 @@ JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production'
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
+# Emergent LLM Key
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
@@ -33,6 +39,10 @@ security = HTTPBearer()
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+# Create videos directory
+VIDEOS_DIR = ROOT_DIR / "generated_videos"
+VIDEOS_DIR.mkdir(exist_ok=True)
 
 # ======================== MODELS ========================
 
@@ -96,6 +106,30 @@ class StatsResponse(BaseModel):
     days_active: int
     profile_completion: int
 
+# AI Models
+class ChatMessage(BaseModel):
+    role: str  # "user" or "assistant"
+    content: str
+    type: str = "text"  # "text", "image", "video", "code"
+    media_url: Optional[str] = None
+    created_at: Optional[str] = None
+
+class AIRequest(BaseModel):
+    prompt: str
+    type: str = "text"  # "text", "image", "video", "code"
+    session_id: Optional[str] = None
+
+class AIResponse(BaseModel):
+    id: str
+    type: str
+    content: str
+    media_url: Optional[str] = None
+    created_at: str
+
+class ChatHistoryResponse(BaseModel):
+    session_id: str
+    messages: List[ChatMessage]
+
 # ======================== HELPERS ========================
 
 def hash_password(password: str) -> str:
@@ -133,7 +167,6 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 @api_router.post("/auth/signup", response_model=AuthResponse)
 async def signup(user_data: UserCreate):
-    # Check if user exists
     existing = await db.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -158,19 +191,17 @@ async def signup(user_data: UserCreate):
     
     await db.users.insert_one(user_doc)
     
-    # Create welcome notification
     notification_doc = {
         "id": str(uuid.uuid4()),
         "user_id": user_id,
         "type": "welcome",
         "title": "Welcome!",
-        "message": f"Welcome to your personal dashboard, {user_data.name}!",
+        "message": f"Welcome to Nexus, {user_data.name}! Try our AI assistant to generate text, images, videos, and code.",
         "read": False,
         "created_at": now
     }
     await db.notifications.insert_one(notification_doc)
     
-    # Create first activity
     activity_doc = {
         "id": str(uuid.uuid4()),
         "user_id": user_id,
@@ -206,7 +237,6 @@ async def login(credentials: UserLogin):
     
     token = create_token(user["id"])
     
-    # Log activity
     activity_doc = {
         "id": str(uuid.uuid4()),
         "user_id": user["id"],
@@ -242,7 +272,6 @@ async def update_profile(update_data: UserUpdate, current_user: dict = Depends(g
     if update_dict:
         await db.users.update_one({"id": current_user["id"]}, {"$set": update_dict})
         
-        # Log activity
         activity_doc = {
             "id": str(uuid.uuid4()),
             "user_id": current_user["id"],
@@ -265,7 +294,6 @@ async def update_settings(settings_data: SettingsUpdate, current_user: dict = De
     if settings_dict:
         await db.users.update_one({"id": current_user["id"]}, {"$set": settings_dict})
         
-        # Log activity
         activity_doc = {
             "id": str(uuid.uuid4()),
             "user_id": current_user["id"],
@@ -337,11 +365,9 @@ async def get_stats(current_user: dict = Depends(get_current_user)):
     total_activities = await db.activities.count_documents({"user_id": current_user["id"]})
     unread_notifications = await db.notifications.count_documents({"user_id": current_user["id"], "read": False})
     
-    # Calculate days active
     created_at = datetime.fromisoformat(current_user["created_at"].replace('Z', '+00:00'))
     days_active = max(1, (datetime.now(timezone.utc) - created_at).days + 1)
     
-    # Calculate profile completion
     profile_fields = ["name", "email", "bio", "avatar"]
     completed = sum(1 for f in profile_fields if current_user.get(f))
     profile_completion = int((completed / len(profile_fields)) * 100)
@@ -352,6 +378,341 @@ async def get_stats(current_user: dict = Depends(get_current_user)):
         days_active=days_active,
         profile_completion=profile_completion
     )
+
+# ======================== AI ROUTES ========================
+
+@api_router.post("/ai/chat", response_model=AIResponse)
+async def ai_chat(request: AIRequest, current_user: dict = Depends(get_current_user)):
+    """Generate text/code response using AI"""
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    session_id = request.session_id or f"{current_user['id']}-{str(uuid.uuid4())[:8]}"
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Save user message to chat history
+    user_msg = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "session_id": session_id,
+        "role": "user",
+        "content": request.prompt,
+        "type": request.type,
+        "created_at": now
+    }
+    await db.chat_messages.insert_one(user_msg)
+    
+    # Get chat history for context
+    history = await db.chat_messages.find(
+        {"user_id": current_user["id"], "session_id": session_id},
+        {"_id": 0}
+    ).sort("created_at", 1).to_list(50)
+    
+    try:
+        # Determine system message based on type
+        if request.type == "code":
+            system_msg = "You are an expert programmer. Provide clean, well-commented code with explanations. Use markdown code blocks with language specification."
+        else:
+            system_msg = "You are a helpful AI assistant. Be concise, friendly, and informative."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=session_id,
+            system_message=system_msg
+        ).with_model("openai", "gpt-5.2")
+        
+        # Build conversation context
+        for msg in history[:-1]:  # Exclude the message we just saved
+            if msg["role"] == "user":
+                await chat.send_message(UserMessage(text=msg["content"]))
+        
+        # Send current message
+        user_message = UserMessage(text=request.prompt)
+        response_text = await chat.send_message(user_message)
+        
+        # Save assistant response
+        response_id = str(uuid.uuid4())
+        assistant_msg = {
+            "id": response_id,
+            "user_id": current_user["id"],
+            "session_id": session_id,
+            "role": "assistant",
+            "content": response_text,
+            "type": request.type,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.chat_messages.insert_one(assistant_msg)
+        
+        # Log activity
+        activity_doc = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user["id"],
+            "type": "ai",
+            "title": f"AI {request.type.capitalize()} Generation",
+            "description": f"Generated {request.type} content",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.activities.insert_one(activity_doc)
+        
+        return AIResponse(
+            id=response_id,
+            type=request.type,
+            content=response_text,
+            created_at=assistant_msg["created_at"]
+        )
+        
+    except Exception as e:
+        logger.error(f"AI chat error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI generation failed: {str(e)}")
+
+@api_router.post("/ai/image", response_model=AIResponse)
+async def ai_image(request: AIRequest, current_user: dict = Depends(get_current_user)):
+    """Generate image using AI"""
+    from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
+    
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    session_id = request.session_id or f"{current_user['id']}-{str(uuid.uuid4())[:8]}"
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Save user message
+    user_msg = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "session_id": session_id,
+        "role": "user",
+        "content": request.prompt,
+        "type": "image",
+        "created_at": now
+    }
+    await db.chat_messages.insert_one(user_msg)
+    
+    try:
+        image_gen = OpenAIImageGeneration(api_key=EMERGENT_LLM_KEY)
+        images = await image_gen.generate_images(
+            prompt=request.prompt,
+            model="gpt-image-1",
+            number_of_images=1
+        )
+        
+        if images and len(images) > 0:
+            image_base64 = base64.b64encode(images[0]).decode('utf-8')
+            image_url = f"data:image/png;base64,{image_base64}"
+            
+            # Save assistant response
+            response_id = str(uuid.uuid4())
+            assistant_msg = {
+                "id": response_id,
+                "user_id": current_user["id"],
+                "session_id": session_id,
+                "role": "assistant",
+                "content": f"Generated image for: {request.prompt}",
+                "type": "image",
+                "media_url": image_url,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.chat_messages.insert_one(assistant_msg)
+            
+            # Log activity
+            activity_doc = {
+                "id": str(uuid.uuid4()),
+                "user_id": current_user["id"],
+                "type": "ai",
+                "title": "AI Image Generation",
+                "description": f"Generated image: {request.prompt[:50]}...",
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.activities.insert_one(activity_doc)
+            
+            return AIResponse(
+                id=response_id,
+                type="image",
+                content=f"Generated image for: {request.prompt}",
+                media_url=image_url,
+                created_at=assistant_msg["created_at"]
+            )
+        else:
+            raise HTTPException(status_code=500, detail="No image was generated")
+            
+    except Exception as e:
+        logger.error(f"AI image error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Image generation failed: {str(e)}")
+
+@api_router.post("/ai/video", response_model=AIResponse)
+async def ai_video(request: AIRequest, background_tasks: BackgroundTasks, current_user: dict = Depends(get_current_user)):
+    """Generate video using Sora 2 (returns job ID, video generated in background)"""
+    from emergentintegrations.llm.openai.video_generation import OpenAIVideoGeneration
+    
+    if not EMERGENT_LLM_KEY:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    session_id = request.session_id or f"{current_user['id']}-{str(uuid.uuid4())[:8]}"
+    now = datetime.now(timezone.utc).isoformat()
+    job_id = str(uuid.uuid4())
+    
+    # Save user message
+    user_msg = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user["id"],
+        "session_id": session_id,
+        "role": "user",
+        "content": request.prompt,
+        "type": "video",
+        "created_at": now
+    }
+    await db.chat_messages.insert_one(user_msg)
+    
+    # Create video job record
+    video_job = {
+        "id": job_id,
+        "user_id": current_user["id"],
+        "session_id": session_id,
+        "prompt": request.prompt,
+        "status": "processing",
+        "video_url": None,
+        "error": None,
+        "created_at": now
+    }
+    await db.video_jobs.insert_one(video_job)
+    
+    # Start background task
+    async def generate_video_task():
+        try:
+            video_gen = OpenAIVideoGeneration(api_key=EMERGENT_LLM_KEY)
+            output_path = str(VIDEOS_DIR / f"{job_id}.mp4")
+            
+            video_bytes = video_gen.text_to_video(
+                prompt=request.prompt,
+                model="sora-2",
+                size="1280x720",
+                duration=4,
+                max_wait_time=600
+            )
+            
+            if video_bytes:
+                video_gen.save_video(video_bytes, output_path)
+                video_url = f"/api/videos/{job_id}.mp4"
+                
+                await db.video_jobs.update_one(
+                    {"id": job_id},
+                    {"$set": {"status": "completed", "video_url": video_url}}
+                )
+                
+                # Save assistant response
+                assistant_msg = {
+                    "id": str(uuid.uuid4()),
+                    "user_id": current_user["id"],
+                    "session_id": session_id,
+                    "role": "assistant",
+                    "content": f"Generated video for: {request.prompt}",
+                    "type": "video",
+                    "media_url": video_url,
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+                await db.chat_messages.insert_one(assistant_msg)
+                
+                # Log activity
+                activity_doc = {
+                    "id": str(uuid.uuid4()),
+                    "user_id": current_user["id"],
+                    "type": "ai",
+                    "title": "AI Video Generation",
+                    "description": f"Generated video: {request.prompt[:50]}...",
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+                await db.activities.insert_one(activity_doc)
+            else:
+                await db.video_jobs.update_one(
+                    {"id": job_id},
+                    {"$set": {"status": "failed", "error": "No video was generated"}}
+                )
+        except Exception as e:
+            logger.error(f"Video generation error: {str(e)}")
+            await db.video_jobs.update_one(
+                {"id": job_id},
+                {"$set": {"status": "failed", "error": str(e)}}
+            )
+    
+    background_tasks.add_task(asyncio.create_task, generate_video_task())
+    
+    return AIResponse(
+        id=job_id,
+        type="video",
+        content=f"Video generation started for: {request.prompt}. This may take 2-5 minutes.",
+        created_at=now
+    )
+
+@api_router.get("/ai/video/{job_id}/status")
+async def get_video_status(job_id: str, current_user: dict = Depends(get_current_user)):
+    """Check video generation status"""
+    job = await db.video_jobs.find_one(
+        {"id": job_id, "user_id": current_user["id"]},
+        {"_id": 0}
+    )
+    if not job:
+        raise HTTPException(status_code=404, detail="Video job not found")
+    return job
+
+@api_router.get("/videos/{filename}")
+async def serve_video(filename: str):
+    """Serve generated video files"""
+    video_path = VIDEOS_DIR / filename
+    if not video_path.exists():
+        raise HTTPException(status_code=404, detail="Video not found")
+    return FileResponse(video_path, media_type="video/mp4")
+
+@api_router.get("/ai/history/{session_id}", response_model=ChatHistoryResponse)
+async def get_chat_history(session_id: str, current_user: dict = Depends(get_current_user)):
+    """Get chat history for a session"""
+    messages = await db.chat_messages.find(
+        {"user_id": current_user["id"], "session_id": session_id},
+        {"_id": 0}
+    ).sort("created_at", 1).to_list(100)
+    
+    return ChatHistoryResponse(
+        session_id=session_id,
+        messages=[ChatMessage(**m) for m in messages]
+    )
+
+@api_router.get("/ai/sessions")
+async def get_ai_sessions(current_user: dict = Depends(get_current_user)):
+    """Get list of chat sessions"""
+    pipeline = [
+        {"$match": {"user_id": current_user["id"]}},
+        {"$group": {
+            "_id": "$session_id",
+            "last_message": {"$last": "$content"},
+            "last_type": {"$last": "$type"},
+            "updated_at": {"$max": "$created_at"},
+            "message_count": {"$sum": 1}
+        }},
+        {"$sort": {"updated_at": -1}},
+        {"$limit": 20}
+    ]
+    
+    sessions = await db.chat_messages.aggregate(pipeline).to_list(20)
+    return [
+        {
+            "session_id": s["_id"],
+            "last_message": s["last_message"][:50] + "..." if len(s["last_message"]) > 50 else s["last_message"],
+            "last_type": s["last_type"],
+            "updated_at": s["updated_at"],
+            "message_count": s["message_count"]
+        }
+        for s in sessions
+    ]
+
+@api_router.delete("/ai/sessions/{session_id}")
+async def delete_session(session_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a chat session"""
+    result = await db.chat_messages.delete_many({
+        "user_id": current_user["id"],
+        "session_id": session_id
+    })
+    return {"deleted": result.deleted_count}
 
 # ======================== HEALTH CHECK ========================
 
