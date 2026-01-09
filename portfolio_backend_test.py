@@ -342,7 +342,7 @@ class PortfolioAPITester:
             success, _ = self.run_test(f"Invalid Signup - {test_name}", "POST", "auth/signup", 422, data)
             all_success = all_success and success
         
-        # Test invalid review data
+        # Test invalid review data (need to be authenticated)
         invalid_review_tests = [
             ("Invalid Rating High", {"rating": 6, "title": "Test", "content": "Test content"}),
             ("Invalid Rating Low", {"rating": 0, "title": "Test", "content": "Test content"}),
