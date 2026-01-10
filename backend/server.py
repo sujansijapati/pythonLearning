@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response, UploadFile, File
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
@@ -48,23 +48,30 @@ class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
-class UserResponse(BaseModel):
-    id: str
-    name: str
-    email: str
-    avatar: Optional[str] = None
-    bio: Optional[str] = None
-    role: str = "user"
-    email_verified: bool = False
-    created_at: str
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=6)
 
-class AuthResponse(BaseModel):
-    token: str
-    user: UserResponse
+class PasswordReset(BaseModel):
+    email: EmailStr
+
+class ProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    bio: Optional[str] = None
+    avatar: Optional[str] = None
+
+class NotificationSettings(BaseModel):
+    friendRequests: bool = True
+    messages: bool = True
+    postLikes: bool = True
+    postComments: bool = True
+    mentions: bool = True
 
 class PostCreate(BaseModel):
     content: str = Field(..., min_length=1, max_length=5000)
     image_url: Optional[str] = None
+    video_url: Optional[str] = None
+    media_type: Optional[str] = None
 
 class CommentCreate(BaseModel):
     content: str = Field(..., min_length=1, max_length=1000)
@@ -72,11 +79,6 @@ class CommentCreate(BaseModel):
 class MessageCreate(BaseModel):
     recipient_id: str
     content: str = Field(..., min_length=1, max_length=2000)
-
-class ProfileUpdate(BaseModel):
-    name: Optional[str] = None
-    bio: Optional[str] = None
-    avatar: Optional[str] = None
 
 class ContactMessage(BaseModel):
     name: str
@@ -87,6 +89,16 @@ class ContactMessage(BaseModel):
 class AIRequest(BaseModel):
     prompt: str
     type: str = "text"
+
+class StoryCreate(BaseModel):
+    media_url: str
+    media_type: str = "image"
+    caption: Optional[str] = None
+
+class ReelCreate(BaseModel):
+    video_url: str
+    caption: Optional[str] = None
+    music: Optional[str] = None
 
 # ======================== HELPERS ========================
 
@@ -103,11 +115,12 @@ def create_token(user_id: str) -> str:
 def generate_verification_code() -> str:
     return secrets.token_urlsafe(32)
 
+def generate_reset_code() -> str:
+    return secrets.token_urlsafe(6)[:6].upper()
+
 async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     token = None
-    # Check cookie first
     token = request.cookies.get("session_token")
-    # Then check Authorization header
     if not token and credentials:
         token = credentials.credentials
     
@@ -122,6 +135,8 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
         user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
+        if user.get("blocked"):
+            raise HTTPException(status_code=403, detail="Account blocked")
         return user
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
@@ -146,23 +161,36 @@ def set_auth_cookie(response: Response, token: str):
         samesite="none", max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60, path="/"
     )
 
+async def create_notification(user_id: str, notif_type: str, message: str, action_url: str = None, from_user_id: str = None):
+    await db.notifications.insert_one({
+        "id": str(uuid.uuid4()), "user_id": user_id, "type": notif_type,
+        "message": message, "action_url": action_url, "from_user_id": from_user_id,
+        "read": False, "created_at": datetime.now(timezone.utc).isoformat()
+    })
+
 # ======================== STARTUP ========================
 
 @app.on_event("startup")
 async def startup():
-    # Create admin
     admin = await db.users.find_one({"email": ADMIN_EMAIL})
     if not admin:
         await db.users.insert_one({
             "id": str(uuid.uuid4()), "name": "Sujan Sijapati", "email": ADMIN_EMAIL,
-            "password": hash_password(ADMIN_PASSWORD), "avatar": None, "bio": "Admin & Creator",
+            "password": hash_password(ADMIN_PASSWORD), "avatar": "https://customer-assets.emergentagent.com/job_communityweb-2/artifacts/msqb1zfn_IMG_1476.jpeg", 
+            "bio": "Founder & Creator of Connect | Web Developer & Cyber Security Enthusiast",
             "role": "admin", "email_verified": True, "created_at": datetime.now(timezone.utc).isoformat()
         })
-    # Create indexes
+    else:
+        # Update admin avatar if not set
+        if not admin.get("avatar"):
+            await db.users.update_one({"email": ADMIN_EMAIL}, {"$set": {"avatar": "https://customer-assets.emergentagent.com/job_communityweb-2/artifacts/msqb1zfn_IMG_1476.jpeg"}})
+    
     await db.users.create_index("email", unique=True)
     await db.users.create_index("id", unique=True)
     await db.posts.create_index([("created_at", -1)])
     await db.friendships.create_index([("user_id", 1), ("friend_id", 1)])
+    await db.stories.create_index([("expires_at", 1)])
+    await db.notifications.create_index([("user_id", 1), ("created_at", -1)])
 
 # ======================== AUTH ROUTES ========================
 
@@ -183,15 +211,13 @@ async def signup(user_data: UserSignup, response: Response):
         "created_at": now
     })
     
-    # Store verification code (in production, send via email)
     logger.info(f"Verification code for {user_data.email}: {verification_code}")
     
     token = create_token(user_id)
     set_auth_cookie(response, token)
     
     return {"token": token, "user": {"id": user_id, "name": user_data.name, "email": user_data.email, 
-            "role": "user", "email_verified": False, "created_at": now}, 
-            "verification_required": True, "verification_code": verification_code}
+            "role": "user", "email_verified": False, "created_at": now}}
 
 @api_router.post("/auth/verify-email")
 async def verify_email(code: str, current_user: dict = Depends(get_current_user)):
@@ -205,7 +231,13 @@ async def verify_email(code: str, current_user: dict = Depends(get_current_user)
 @api_router.post("/auth/login")
 async def login(credentials: UserLogin, response: Response):
     user = await db.users.find_one({"email": credentials.email})
-    if not user or not verify_password(credentials.password, user["password"]):
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    if user.get("blocked"):
+        raise HTTPException(status_code=403, detail="Account blocked. Contact support.")
+    if not user.get("password"):
+        raise HTTPException(status_code=401, detail="Please login with Google")
+    if not verify_password(credentials.password, user["password"]):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
     token = create_token(user["id"])
@@ -217,8 +249,6 @@ async def login(credentials: UserLogin, response: Response):
 
 @api_router.post("/auth/google")
 async def google_auth(session_id: str, response: Response):
-    """Exchange Emergent session_id for user data"""
-    # REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
     async with httpx.AsyncClient() as client:
         res = await client.get(
             "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
@@ -233,9 +263,10 @@ async def google_auth(session_id: str, response: Response):
     name = data.get("name")
     picture = data.get("picture")
     
-    # Check if user exists
     user = await db.users.find_one({"email": email})
     if user:
+        if user.get("blocked"):
+            raise HTTPException(status_code=403, detail="Account blocked")
         user_id = user["id"]
         await db.users.update_one({"id": user_id}, {"$set": {"avatar": picture, "name": name}})
     else:
@@ -251,6 +282,38 @@ async def google_auth(session_id: str, response: Response):
     
     user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
     return {"token": token, "user": user}
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(data: PasswordReset):
+    user = await db.users.find_one({"email": data.email})
+    if not user:
+        return {"success": True, "message": "If email exists, reset code will be sent"}
+    
+    if user.get("auth_provider") == "google":
+        raise HTTPException(status_code=400, detail="Account uses Google login")
+    
+    reset_code = generate_reset_code()
+    await db.users.update_one(
+        {"email": data.email},
+        {"$set": {"reset_code": reset_code, "reset_expires": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()}}
+    )
+    logger.info(f"Password reset code for {data.email}: {reset_code}")
+    return {"success": True, "message": "Reset code sent to email", "reset_code": reset_code}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(email: str, code: str, new_password: str):
+    user = await db.users.find_one({"email": email, "reset_code": code})
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid reset code")
+    
+    if datetime.fromisoformat(user.get("reset_expires", "2000-01-01")) < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Reset code expired")
+    
+    await db.users.update_one(
+        {"email": email},
+        {"$set": {"password": hash_password(new_password)}, "$unset": {"reset_code": "", "reset_expires": ""}}
+    )
+    return {"success": True, "message": "Password reset successfully"}
 
 @api_router.get("/auth/me")
 async def get_me(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
@@ -270,20 +333,20 @@ async def search_users(q: str, request: Request, credentials: HTTPAuthorizationC
     users = await db.users.find(
         {"$and": [
             {"$or": [{"name": {"$regex": q, "$options": "i"}}, {"email": {"$regex": q, "$options": "i"}}]},
-            {"id": {"$ne": current_user["id"]}}
+            {"id": {"$ne": current_user["id"]}},
+            {"blocked": {"$ne": True}}
         ]},
-        {"_id": 0, "password": 0, "verification_code": 0}
+        {"_id": 0, "password": 0, "verification_code": 0, "reset_code": 0}
     ).limit(20).to_list(20)
     return users
 
 @api_router.get("/users/{user_id}")
 async def get_user_profile(user_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
     current_user = await get_optional_user(request, credentials)
-    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0, "verification_code": 0})
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0, "verification_code": 0, "reset_code": 0})
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Get friendship status
     friendship_status = "none"
     if current_user:
         friendship = await db.friendships.find_one({
@@ -300,7 +363,6 @@ async def get_user_profile(user_id: str, request: Request, credentials: HTTPAuth
             else:
                 friendship_status = "pending_received"
     
-    # Get post count and friend count
     post_count = await db.posts.count_documents({"user_id": user_id})
     friend_count = await db.friendships.count_documents({"$or": [{"user_id": user_id}, {"friend_id": user_id}], "status": "accepted"})
     
@@ -315,6 +377,54 @@ async def update_profile(data: ProfileUpdate, request: Request, credentials: HTT
     user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0, "password": 0})
     return user
 
+@api_router.put("/users/password")
+async def change_password(data: PasswordChange, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    user = await db.users.find_one({"id": current_user["id"]})
+    
+    if not user.get("password"):
+        raise HTTPException(status_code=400, detail="Account uses Google login")
+    
+    if not verify_password(data.current_password, user["password"]):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    
+    await db.users.update_one({"id": current_user["id"]}, {"$set": {"password": hash_password(data.new_password)}})
+    return {"success": True, "message": "Password changed successfully"}
+
+@api_router.put("/users/notifications")
+async def update_notification_settings(settings: NotificationSettings, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    await db.users.update_one({"id": current_user["id"]}, {"$set": {"notification_settings": settings.model_dump()}})
+    return {"success": True}
+
+# ======================== NOTIFICATION ROUTES ========================
+
+@api_router.get("/notifications")
+async def get_notifications(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    notifications = await db.notifications.find(
+        {"user_id": current_user["id"]}, {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(50)
+    return notifications
+
+@api_router.put("/notifications/{notif_id}/read")
+async def mark_notification_read(notif_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    await db.notifications.update_one({"id": notif_id, "user_id": current_user["id"]}, {"$set": {"read": True}})
+    return {"success": True}
+
+@api_router.put("/notifications/read-all")
+async def mark_all_notifications_read(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    await db.notifications.update_many({"user_id": current_user["id"]}, {"$set": {"read": True}})
+    return {"success": True}
+
+@api_router.delete("/notifications/{notif_id}")
+async def delete_notification(notif_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    await db.notifications.delete_one({"id": notif_id, "user_id": current_user["id"]})
+    return {"success": True}
+
 # ======================== FRIEND ROUTES ========================
 
 @api_router.post("/friends/request/{user_id}")
@@ -323,7 +433,6 @@ async def send_friend_request(user_id: str, request: Request, credentials: HTTPA
     if user_id == current_user["id"]:
         raise HTTPException(status_code=400, detail="Cannot add yourself")
     
-    # Check if friendship exists
     existing = await db.friendships.find_one({
         "$or": [
             {"user_id": current_user["id"], "friend_id": user_id},
@@ -337,6 +446,8 @@ async def send_friend_request(user_id: str, request: Request, credentials: HTTPA
         "id": str(uuid.uuid4()), "user_id": current_user["id"], "friend_id": user_id,
         "status": "pending", "created_at": datetime.now(timezone.utc).isoformat()
     })
+    
+    await create_notification(user_id, "friend_request", f"{current_user['name']} sent you a friend request", f"/profile/{current_user['id']}", current_user["id"])
     return {"success": True, "message": "Friend request sent"}
 
 @api_router.post("/friends/accept/{user_id}")
@@ -348,6 +459,8 @@ async def accept_friend_request(user_id: str, request: Request, credentials: HTT
     )
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Friend request not found")
+    
+    await create_notification(user_id, "friend_accepted", f"{current_user['name']} accepted your friend request", f"/profile/{current_user['id']}", current_user["id"])
     return {"success": True, "message": "Friend request accepted"}
 
 @api_router.post("/friends/reject/{user_id}")
@@ -399,10 +512,25 @@ async def create_post(post_data: PostCreate, request: Request, credentials: HTTP
     post_doc = {
         "id": post_id, "user_id": current_user["id"], "user_name": current_user["name"],
         "user_avatar": current_user.get("avatar"), "content": post_data.content,
-        "image_url": post_data.image_url, "likes": [], "comment_count": 0, "created_at": now
+        "image_url": post_data.image_url, "video_url": post_data.video_url,
+        "media_type": post_data.media_type, "likes": [], "comment_count": 0, "created_at": now
     }
     await db.posts.insert_one(post_doc)
     return {k: v for k, v in post_doc.items() if k != "_id"}
+
+@api_router.post("/posts/upload")
+async def upload_media(file: UploadFile = File(...), request: Request = None, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    
+    content = await file.read()
+    if len(content) > 50 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large (max 50MB)")
+    
+    media_type = "image" if file.content_type.startswith("image") else "video"
+    mime = file.content_type or ("image/png" if media_type == "image" else "video/mp4")
+    data_url = f"data:{mime};base64,{base64.b64encode(content).decode()}"
+    
+    return {"url": data_url, "media_type": media_type}
 
 @api_router.get("/posts")
 async def get_posts(feed: str = "all", request: Request = None, credentials: HTTPAuthorizationCredentials = Depends(security)):
@@ -410,7 +538,6 @@ async def get_posts(feed: str = "all", request: Request = None, credentials: HTT
     
     query = {}
     if feed == "friends" and current_user:
-        # Get friend IDs
         friendships = await db.friendships.find({
             "$or": [{"user_id": current_user["id"]}, {"friend_id": current_user["id"]}],
             "status": "accepted"
@@ -435,10 +562,14 @@ async def like_post(post_id: str, request: Request, credentials: HTTPAuthorizati
         raise HTTPException(status_code=404, detail="Post not found")
     
     likes = post.get("likes", [])
-    if current_user["id"] in likes:
+    was_liked = current_user["id"] in likes
+    
+    if was_liked:
         likes.remove(current_user["id"])
     else:
         likes.append(current_user["id"])
+        if post["user_id"] != current_user["id"]:
+            await create_notification(post["user_id"], "like", f"{current_user['name']} liked your post", f"/feed", current_user["id"])
     
     await db.posts.update_one({"id": post_id}, {"$set": {"likes": likes}})
     return {"likes": likes, "liked": current_user["id"] in likes}
@@ -461,6 +592,10 @@ async def create_comment(post_id: str, comment_data: CommentCreate, request: Req
     comment_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     
+    post = await db.posts.find_one({"id": post_id})
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
     comment_doc = {
         "id": comment_id, "post_id": post_id, "user_id": current_user["id"],
         "user_name": current_user["name"], "user_avatar": current_user.get("avatar"),
@@ -468,12 +603,109 @@ async def create_comment(post_id: str, comment_data: CommentCreate, request: Req
     }
     await db.comments.insert_one(comment_doc)
     await db.posts.update_one({"id": post_id}, {"$inc": {"comment_count": 1}})
+    
+    if post["user_id"] != current_user["id"]:
+        await create_notification(post["user_id"], "comment", f"{current_user['name']} commented on your post", f"/feed", current_user["id"])
+    
     return {k: v for k, v in comment_doc.items() if k != "_id"}
 
 @api_router.get("/posts/{post_id}/comments")
 async def get_comments(post_id: str):
     comments = await db.comments.find({"post_id": post_id}, {"_id": 0}).sort("created_at", 1).to_list(100)
     return comments
+
+# ======================== STORY ROUTES ========================
+
+@api_router.post("/stories")
+async def create_story(story_data: StoryCreate, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    story_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(hours=24)
+    
+    story_doc = {
+        "id": story_id, "user_id": current_user["id"], "user_name": current_user["name"],
+        "user_avatar": current_user.get("avatar"), "media_url": story_data.media_url,
+        "media_type": story_data.media_type, "caption": story_data.caption,
+        "views": [], "created_at": now.isoformat(), "expires_at": expires.isoformat()
+    }
+    await db.stories.insert_one(story_doc)
+    return {k: v for k, v in story_doc.items() if k != "_id"}
+
+@api_router.get("/stories")
+async def get_stories(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    now = datetime.now(timezone.utc).isoformat()
+    
+    friendships = await db.friendships.find({
+        "$or": [{"user_id": current_user["id"]}, {"friend_id": current_user["id"]}],
+        "status": "accepted"
+    }).to_list(100)
+    friend_ids = [f["friend_id"] if f["user_id"] == current_user["id"] else f["user_id"] for f in friendships]
+    friend_ids.append(current_user["id"])
+    
+    stories = await db.stories.find(
+        {"user_id": {"$in": friend_ids}, "expires_at": {"$gt": now}}, {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    grouped = {}
+    for s in stories:
+        uid = s["user_id"]
+        if uid not in grouped:
+            grouped[uid] = {"user_id": uid, "user_name": s["user_name"], "user_avatar": s.get("user_avatar"), "stories": []}
+        grouped[uid]["stories"].append(s)
+    
+    return list(grouped.values())
+
+@api_router.post("/stories/{story_id}/view")
+async def view_story(story_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    await db.stories.update_one(
+        {"id": story_id, "views": {"$ne": current_user["id"]}},
+        {"$push": {"views": current_user["id"]}}
+    )
+    return {"success": True}
+
+# ======================== REEL ROUTES ========================
+
+@api_router.post("/reels")
+async def create_reel(reel_data: ReelCreate, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    reel_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    reel_doc = {
+        "id": reel_id, "user_id": current_user["id"], "user_name": current_user["name"],
+        "user_avatar": current_user.get("avatar"), "video_url": reel_data.video_url,
+        "caption": reel_data.caption, "music": reel_data.music,
+        "likes": 0, "comments": 0, "views": 0, "created_at": now
+    }
+    await db.reels.insert_one(reel_doc)
+    return {k: v for k, v in reel_doc.items() if k != "_id"}
+
+@api_router.get("/reels")
+async def get_reels(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    await get_current_user(request, credentials)
+    reels = await db.reels.find({}, {"_id": 0}).sort("created_at", -1).limit(50).to_list(50)
+    return reels
+
+@api_router.post("/reels/{reel_id}/like")
+async def like_reel(reel_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    current_user = await get_current_user(request, credentials)
+    reel = await db.reels.find_one({"id": reel_id})
+    if not reel:
+        raise HTTPException(status_code=404, detail="Reel not found")
+    
+    user_likes = await db.reel_likes.find_one({"reel_id": reel_id, "user_id": current_user["id"]})
+    
+    if user_likes:
+        await db.reel_likes.delete_one({"reel_id": reel_id, "user_id": current_user["id"]})
+        await db.reels.update_one({"id": reel_id}, {"$inc": {"likes": -1}})
+        return {"liked": False, "likes": reel["likes"] - 1}
+    else:
+        await db.reel_likes.insert_one({"reel_id": reel_id, "user_id": current_user["id"]})
+        await db.reels.update_one({"id": reel_id}, {"$inc": {"likes": 1}})
+        return {"liked": True, "likes": reel["likes"] + 1}
 
 # ======================== MESSAGE ROUTES ========================
 
@@ -511,7 +743,6 @@ async def get_messages(user_id: str, request: Request, credentials: HTTPAuthoriz
         ]
     }, {"_id": 0}).sort("created_at", 1).limit(100).to_list(100)
     
-    # Mark as read
     await db.messages.update_many(
         {"sender_id": user_id, "recipient_id": current_user["id"], "read": False},
         {"$set": {"read": True}}
@@ -527,13 +758,15 @@ async def send_message(msg: MessageCreate, request: Request, credentials: HTTPAu
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.messages.insert_one(message_doc)
+    
+    await create_notification(msg.recipient_id, "message", f"New message from {current_user['name']}", f"/messages/{current_user['id']}", current_user["id"])
     return {k: v for k, v in message_doc.items() if k != "_id"}
 
 # ======================== AI ROUTES (NO LIMITS) ========================
 
 @api_router.post("/ai/generate")
 async def ai_generate(req: AIRequest, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
-    await get_current_user(request, credentials)  # Just verify auth, no limits
+    await get_current_user(request, credentials)
     
     if req.type == "image":
         from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
@@ -551,7 +784,7 @@ async def ai_generate(req: AIRequest, request: Request, credentials: HTTPAuthori
             return {"type": "video", "content": req.prompt, "media_url": f"data:video/mp4;base64,{base64.b64encode(video_bytes).decode()}"}
         raise HTTPException(status_code=500, detail="Video generation failed")
     
-    else:  # text or code
+    else:
         from emergentintegrations.llm.chat import LlmChat, UserMessage
         system = "You are an expert programmer. Provide clean, well-documented code." if req.type == "code" else "You are a helpful AI assistant."
         chat = LlmChat(api_key=EMERGENT_LLM_KEY, session_id=str(uuid.uuid4()), system_message=system).with_model("openai", "gpt-5.2")
@@ -577,8 +810,38 @@ async def admin_stats(request: Request, credentials: HTTPAuthorizationCredential
         "users": await db.users.count_documents({}),
         "posts": await db.posts.count_documents({}),
         "messages": await db.contact_messages.count_documents({}),
-        "unread": await db.contact_messages.count_documents({"read": False})
+        "unread": await db.contact_messages.count_documents({"read": False}),
+        "blocked_users": await db.users.count_documents({"blocked": True}),
+        "stories": await db.stories.count_documents({}),
+        "reels": await db.reels.count_documents({})
     }
+
+@api_router.get("/admin/users")
+async def admin_get_users(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    await require_admin(request, credentials)
+    users = await db.users.find({}, {"_id": 0, "password": 0}).sort("created_at", -1).to_list(100)
+    return users
+
+@api_router.post("/admin/users/{user_id}/block")
+async def admin_block_user(user_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    admin = await require_admin(request, credentials)
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="Cannot block yourself")
+    
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    blocked = not user.get("blocked", False)
+    await db.users.update_one({"id": user_id}, {"$set": {"blocked": blocked}})
+    return {"success": True, "blocked": blocked}
+
+@api_router.delete("/admin/posts/{post_id}")
+async def admin_delete_post(post_id: str, request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    await require_admin(request, credentials)
+    await db.posts.delete_one({"id": post_id})
+    await db.comments.delete_many({"post_id": post_id})
+    return {"success": True}
 
 @api_router.get("/admin/messages")
 async def admin_messages(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
