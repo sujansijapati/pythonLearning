@@ -12,6 +12,7 @@ import ContactPage from "@/pages/ContactPage";
 import ReviewsPage from "@/pages/ReviewsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
 import AIAssistantPage from "@/pages/AIAssistantPage";
+import ChatPage from "@/pages/ChatPage";
 import AuthPage from "@/pages/AuthPage";
 import AdminPage from "@/pages/AdminPage";
 
@@ -133,6 +134,7 @@ function App() {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/ai" element={<ProtectedRoute><AIAssistantPage /></ProtectedRoute>} />
+            <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
           </Routes>
           <Toaster position="top-right" richColors />
