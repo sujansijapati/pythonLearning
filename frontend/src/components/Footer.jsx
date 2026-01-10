@@ -1,57 +1,27 @@
 import { Link } from "react-router-dom";
-import { Github, Instagram, Facebook, MessageCircle, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 
 const Footer = () => {
-  const socialLinks = [
-    { href: "https://facebook.com/sujansijapatii", icon: Facebook, label: "Facebook" },
-    { href: "https://instagram.com/sujansijapati", icon: Instagram, label: "Instagram" },
-    { href: "https://github.com/sujansijapati", icon: Github, label: "GitHub" },
-    { href: "https://wa.me/447570503962", icon: MessageCircle, label: "WhatsApp" },
-  ];
-
   return (
     <footer className="border-t border-zinc-800 bg-zinc-950/50">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">S</div>
-              <span className="text-xl font-bold text-white">Sujan Sijapati</span>
-            </div>
-            <p className="text-zinc-400 text-sm mb-4">Web Dev & Cyber Security student building cool stuff.</p>
-            <div className="flex items-center gap-3">
-              {socialLinks.map((social) => (
-                <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-zinc-800/50 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-indigo-500/20 transition-all" title={social.label}>
-                  <social.icon className="w-5 h-5" />
-                </a>
-              ))}
-            </div>
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">S</div>
+            <span className="text-lg font-bold text-white">Connect</span>
           </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2">
-              {[{ path: "/", label: "Home" }, { path: "/about", label: "About" }, { path: "/projects", label: "Projects" }, { path: "/reviews", label: "Reviews" }, { path: "/contact", label: "Contact" }].map((link) => (
-                <li key={link.path}>
-                  <Link to={link.path} className="text-zinc-400 hover:text-indigo-400 transition-colors text-sm">{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-4">Support</h4>
-            <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400 hover:bg-amber-500/20 transition-all">
-              ☕ Buy Me a Coffee
+          
+          <div className="flex items-center gap-6 text-sm">
+            <Link to="/about" className="text-zinc-400 hover:text-white transition-colors">About</Link>
+            <Link to="/contact" className="text-zinc-400 hover:text-white transition-colors">Contact</Link>
+            <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:text-amber-300 transition-colors">
+              ☕ Support
             </a>
           </div>
-        </div>
-
-        <div className="border-t border-zinc-800 mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-zinc-500 text-sm">© {new Date().getFullYear()} Sujan Sijapati. All rights reserved.</p>
-          <p className="text-zinc-500 text-sm flex items-center gap-1">Made with <Heart className="w-4 h-4 text-red-500 fill-red-500" /> in Northampton</p>
+          
+          <p className="text-zinc-500 text-sm flex items-center gap-1">
+            Made with <Heart className="w-4 h-4 text-red-500 fill-red-500" /> by Sujan
+          </p>
         </div>
       </div>
     </footer>

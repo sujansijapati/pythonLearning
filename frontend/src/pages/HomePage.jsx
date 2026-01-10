@@ -4,24 +4,40 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Github, Instagram, Facebook, MessageCircle, Sparkles, FolderOpen, Star, Coffee, MessagesSquare } from "lucide-react";
+import { ArrowRight, Users, MessageCircle, Sparkles, Heart, Shield } from "lucide-react";
 
 const HomePage = () => {
   const { user } = useAuth();
 
-  const socialLinks = [
-    { href: "https://facebook.com/sujansijapatii", icon: Facebook, label: "Facebook", color: "hover:text-blue-500" },
-    { href: "https://instagram.com/sujansijapati", icon: Instagram, label: "Instagram", color: "hover:text-pink-500" },
-    { href: "https://github.com/sujansijapati", icon: Github, label: "GitHub", color: "hover:text-white" },
-    { href: "https://wa.me/447570503962", icon: MessageCircle, label: "WhatsApp", color: "hover:text-green-500" },
-  ];
-
   const features = [
-    { icon: MessagesSquare, title: "Community Chat", description: "Join chat rooms, DM others, and talk to AI", link: user ? "/chat" : "/auth", color: "text-cyan-400", bg: "bg-cyan-500/10" },
-    { icon: FolderOpen, title: "Share Projects", description: "Post your projects and track your progress", link: "/projects", color: "text-indigo-400", bg: "bg-indigo-500/10" },
-    { icon: Sparkles, title: "AI Assistant", description: "Generate text, code, and images with AI", link: user ? "/ai" : "/auth", color: "text-purple-400", bg: "bg-purple-500/10" },
-    { icon: Star, title: "Leave Reviews", description: "Share your experience and feedback", link: "/reviews", color: "text-amber-400", bg: "bg-amber-500/10" },
-    { icon: Coffee, title: "Support Me", description: "Buy me a coffee if you like my work", link: "https://buymeacoffee.com/sujansijapati", external: true, color: "text-pink-400", bg: "bg-pink-500/10" },
+    { 
+      icon: Users, 
+      title: "Connect with Friends", 
+      description: "Search for people, send friend requests, and build your network",
+      color: "text-indigo-400", 
+      bg: "bg-indigo-500/10" 
+    },
+    { 
+      icon: MessageCircle, 
+      title: "Real-time Messaging", 
+      description: "Chat with friends instantly with our messaging system",
+      color: "text-emerald-400", 
+      bg: "bg-emerald-500/10" 
+    },
+    { 
+      icon: Sparkles, 
+      title: "AI Assistant", 
+      description: "Generate text, code, images, and videos with no limits",
+      color: "text-purple-400", 
+      bg: "bg-purple-500/10" 
+    },
+    { 
+      icon: Heart, 
+      title: "Share & Engage", 
+      description: "Post updates, like and comment on your friends' posts",
+      color: "text-pink-400", 
+      bg: "bg-pink-500/10" 
+    },
   ];
 
   return (
@@ -35,83 +51,94 @@ const HomePage = () => {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto text-center">
-          <div className="w-32 h-32 mx-auto mb-8 rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-1 animate-fade-in-up">
-            <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center">
-              <span className="text-5xl font-bold gradient-text">S</span>
+          <div className="w-24 h-24 mx-auto mb-8 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-1 animate-fade-in-up">
+            <div className="w-full h-full rounded-2xl bg-zinc-900 flex items-center justify-center">
+              <span className="text-4xl font-bold gradient-text">S</span>
             </div>
           </div>
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white mb-6 animate-fade-in-up stagger-1">
-            Hey, I'm
-            <span className="block gradient-text mt-2">Sujan Sijapati</span>
+            Connect with
+            <span className="block gradient-text mt-2">Your Community</span>
           </h1>
 
-          <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-8 animate-fade-in-up stagger-2">
-            A uni student who loves building things for the web. 
-            Currently studying Web Dev & Cyber Security at University of Northampton. 🇬🇧
+          <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 animate-fade-in-up stagger-2">
+            A social platform where you can connect with friends, share your thoughts, 
+            and explore unlimited AI capabilities. Join us today!
           </p>
 
-          <div className="flex items-center justify-center gap-4 mb-10 animate-fade-in-up stagger-3">
-            {socialLinks.map((social) => (
-              <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer"
-                className={`w-12 h-12 rounded-xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 ${social.color} hover:border-zinc-600 transition-all hover:scale-110`}>
-                <social.icon className="w-5 h-5" />
-              </a>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-4">
-            <Link to={user ? "/chat" : "/auth"}>
-              <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary">
-                <MessagesSquare className="w-5 h-5 mr-2" />
-                Join Chat
-              </Button>
-            </Link>
-            <Link to="/projects">
-              <Button variant="outline" size="lg" className="rounded-full border-zinc-700 text-zinc-300 hover:bg-white/5 px-8 py-6 text-lg">
-                View Projects <ArrowRight className="w-5 h-5 ml-2" />
-              </Button>
-            </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-3">
+            {user ? (
+              <>
+                <Link to="/feed">
+                  <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary" data-testid="go-to-feed-btn">
+                    Go to Feed <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                </Link>
+                <Link to="/ai">
+                  <Button variant="outline" size="lg" className="rounded-full border-zinc-700 text-zinc-300 hover:bg-white/5 px-8 py-6 text-lg">
+                    <Sparkles className="w-5 h-5 mr-2" /> Try AI Assistant
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/auth">
+                  <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary" data-testid="get-started-btn">
+                    Get Started <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                </Link>
+                <Link to="/auth">
+                  <Button variant="outline" size="lg" className="rounded-full border-zinc-700 text-zinc-300 hover:bg-white/5 px-8 py-6 text-lg" data-testid="signin-home-btn">
+                    Sign In
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="py-24 px-6">
+      <section className="py-24 px-6" id="features">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">What Can You Do Here?</h2>
-            <p className="text-zinc-400">Join the community and explore these features</p>
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Everything You Need</h2>
+            <p className="text-zinc-400 max-w-lg mx-auto">A complete social experience with powerful AI features at your fingertips</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {features.map((feature, index) => (
-              feature.external ? (
-                <a key={index} href={feature.link} target="_blank" rel="noopener noreferrer">
-                  <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover h-full">
-                    <CardContent className="p-6">
-                      <div className={`w-12 h-12 rounded-xl ${feature.bg} flex items-center justify-center mb-4`}>
-                        <feature.icon className={`w-6 h-6 ${feature.color}`} />
-                      </div>
-                      <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-                      <p className="text-zinc-400 text-sm">{feature.description}</p>
-                    </CardContent>
-                  </Card>
-                </a>
-              ) : (
-                <Link key={index} to={feature.link}>
-                  <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover h-full">
-                    <CardContent className="p-6">
-                      <div className={`w-12 h-12 rounded-xl ${feature.bg} flex items-center justify-center mb-4`}>
-                        <feature.icon className={`w-6 h-6 ${feature.color}`} />
-                      </div>
-                      <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-                      <p className="text-zinc-400 text-sm">{feature.description}</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              )
+              <Card key={index} className="bg-zinc-900/50 border-zinc-800 rounded-2xl card-hover">
+                <CardContent className="p-8">
+                  <div className={`w-14 h-14 rounded-xl ${feature.bg} flex items-center justify-center mb-5`}>
+                    <feature.icon className={`w-7 h-7 ${feature.color}`} />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-3">{feature.title}</h3>
+                  <p className="text-zinc-400">{feature.description}</p>
+                </CardContent>
+              </Card>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="py-24 px-6 bg-zinc-900/30">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500/10 border border-indigo-500/30 rounded-full text-indigo-400 text-sm mb-6">
+            <Shield className="w-4 h-4" /> Secure & Private
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">Ready to Join?</h2>
+          <p className="text-zinc-400 max-w-lg mx-auto mb-8">
+            Create your account in seconds and start connecting with friends. 
+            Sign up with Google or email - it's completely free!
+          </p>
+          {!user && (
+            <Link to="/auth">
+              <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg">
+                Create Your Account <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+          )}
         </div>
       </section>
 
