@@ -7,14 +7,15 @@ import { toast } from "sonner";
 
 // Pages
 import HomePage from "@/pages/HomePage";
+import AuthPage from "@/pages/AuthPage";
+import FeedPage from "@/pages/FeedPage";
+import ProfilePage from "@/pages/ProfilePage";
+import FriendsPage from "@/pages/FriendsPage";
+import MessagesPage from "@/pages/MessagesPage";
+import AIAssistantPage from "@/pages/AIAssistantPage";
+import AdminPage from "@/pages/AdminPage";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
-import ReviewsPage from "@/pages/ReviewsPage";
-import ProjectsPage from "@/pages/ProjectsPage";
-import AIAssistantPage from "@/pages/AIAssistantPage";
-import ChatPage from "@/pages/ChatPage";
-import AuthPage from "@/pages/AuthPage";
-import AdminPage from "@/pages/AdminPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
@@ -101,7 +102,7 @@ const AuthProvider = ({ children }) => {
   const isAdmin = user?.role === "admin";
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout, isAdmin }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, signup, logout, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );
@@ -128,13 +129,15 @@ function App() {
         <div className="min-h-screen bg-[#09090b]">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/auth" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/reviews" element={<ReviewsPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
+            <Route path="/profile/:userId" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/friends" element={<ProtectedRoute><FriendsPage /></ProtectedRoute>} />
+            <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
+            <Route path="/messages/:recipientId" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
             <Route path="/ai" element={<ProtectedRoute><AIAssistantPage /></ProtectedRoute>} />
-            <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
           </Routes>
           <Toaster position="top-right" richColors />
