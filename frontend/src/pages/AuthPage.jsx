@@ -20,6 +20,11 @@ const AuthPage = () => {
   const [activeTab, setActiveTab] = useState("login");
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [signupData, setSignupData] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [resetStep, setResetStep] = useState(1);
 
   useEffect(() => {
     if (user) {
@@ -41,18 +46,17 @@ const AuthPage = () => {
   const handleGoogleCallback = async (sessionId) => {
     setGoogleLoading(true);
     try {
-      const response = await apiClient.post("/auth/google", null, {
-        params: { session_id: sessionId }
-      });
+      const response = await apiClient.post(`/auth/google?session_id=${sessionId}`);
       const { token, user: userData } = response.data;
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(userData));
       setUser(userData);
       toast.success("Logged in with Google!");
+      // Clear URL params and navigate
+      window.history.replaceState({}, document.title, "/auth");
       navigate("/feed", { replace: true });
     } catch (error) {
-      toast.error("Google login failed");
-      // Clear URL params
+      toast.error(error.response?.data?.detail || "Google login failed");
       window.history.replaceState({}, document.title, "/auth");
     } finally {
       setGoogleLoading(false);
@@ -60,9 +64,57 @@ const AuthPage = () => {
   };
 
   const handleGoogleLogin = () => {
-    // Redirect to Emergent OAuth
     const redirectUrl = `${BACKEND_URL}/auth`;
     window.location.href = `https://demobackend.emergentagent.com/auth/v1/env/oauth/google?redirect_url=${encodeURIComponent(redirectUrl)}`;
+  };
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    if (!resetEmail) {
+      toast.error("Please enter your email");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const res = await apiClient.post("/auth/forgot-password", { email: resetEmail });
+      toast.success("Reset code sent! Check the console/email.");
+      if (res.data.reset_code) {
+        toast.info(`Reset code: ${res.data.reset_code}`);
+      }
+      setResetStep(2);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Failed to send reset code");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (!resetCode || !newPassword) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      await apiClient.post(`/auth/reset-password?email=${encodeURIComponent(resetEmail)}&code=${resetCode}&new_password=${encodeURIComponent(newPassword)}`);
+      toast.success("Password reset successfully! Please login.");
+      setForgotPasswordMode(false);
+      setResetStep(1);
+      setResetEmail("");
+      setResetCode("");
+      setNewPassword("");
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Failed to reset password");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogin = async (e) => {
