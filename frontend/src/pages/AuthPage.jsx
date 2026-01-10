@@ -247,53 +247,128 @@ const AuthPage = () => {
           <TabsContent value="login">
             <Card className="bg-zinc-900/50 border-zinc-800 rounded-2xl">
               <CardHeader className="space-y-1">
-                <CardTitle className="text-xl text-white">Welcome back</CardTitle>
+                <CardTitle className="text-xl text-white">
+                  {forgotPasswordMode ? "Reset Password" : "Welcome back"}
+                </CardTitle>
                 <CardDescription className="text-zinc-400">
-                  Enter your credentials to continue
+                  {forgotPasswordMode 
+                    ? resetStep === 1 ? "Enter your email to receive a reset code" : "Enter the reset code and new password"
+                    : "Enter your credentials to continue"
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-zinc-300">Email</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                      <Input
-                        id="login-email"
-                        data-testid="login-email-input"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={loginData.email}
-                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                        className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
-                      />
+                {forgotPasswordMode ? (
+                  resetStep === 1 ? (
+                    <form onSubmit={handleForgotPassword} className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="reset-email" className="text-zinc-300">Email</Label>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                          <Input
+                            id="reset-email"
+                            type="email"
+                            placeholder="you@example.com"
+                            value={resetEmail}
+                            onChange={(e) => setResetEmail(e.target.value)}
+                            className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+                      <Button type="submit" disabled={loading} className="w-full rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white py-5">
+                        {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                        Send Reset Code
+                      </Button>
+                      <Button type="button" variant="ghost" onClick={() => setForgotPasswordMode(false)} className="w-full text-zinc-400">
+                        Back to Login
+                      </Button>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleResetPassword} className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-zinc-300">Reset Code</Label>
+                        <Input
+                          placeholder="Enter 6-digit code"
+                          value={resetCode}
+                          onChange={(e) => setResetCode(e.target.value.toUpperCase())}
+                          className="bg-zinc-900/50 border-zinc-800 focus:border-indigo-500 text-center text-lg tracking-widest"
+                          maxLength={6}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-zinc-300">New Password</Label>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                          <Input
+                            type="password"
+                            placeholder="••••••••"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+                      <Button type="submit" disabled={loading} className="w-full rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white py-5">
+                        {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                        Reset Password
+                      </Button>
+                      <Button type="button" variant="ghost" onClick={() => { setForgotPasswordMode(false); setResetStep(1); }} className="w-full text-zinc-400">
+                        Cancel
+                      </Button>
+                    </form>
+                  )
+                ) : (
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email" className="text-zinc-300">Email</Label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                        <Input
+                          id="login-email"
+                          data-testid="login-email-input"
+                          type="email"
+                          placeholder="you@example.com"
+                          value={loginData.email}
+                          onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                          className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-zinc-300">Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-                      <Input
-                        id="login-password"
-                        data-testid="login-password-input"
-                        type="password"
-                        placeholder="••••••••"
-                        value={loginData.password}
-                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                        className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
-                      />
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <Label htmlFor="login-password" className="text-zinc-300">Password</Label>
+                        <button 
+                          type="button" 
+                          onClick={() => setForgotPasswordMode(true)}
+                          className="text-sm text-indigo-400 hover:text-indigo-300"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                        <Input
+                          id="login-password"
+                          data-testid="login-password-input"
+                          type="password"
+                          placeholder="••••••••"
+                          value={loginData.password}
+                          onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                          className="bg-zinc-900/50 border-zinc-800 pl-10 focus:border-indigo-500"
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <Button
-                    data-testid="login-submit-btn"
-                    type="submit"
-                    disabled={loading}
-                    className="w-full rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white py-5"
-                  >
-                    {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
-                    Sign In
-                  </Button>
-                </form>
+                    <Button
+                      data-testid="login-submit-btn"
+                      type="submit"
+                      disabled={loading}
+                      className="w-full rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white py-5"
+                    >
+                      {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                      Sign In
+                    </Button>
+                  </form>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
