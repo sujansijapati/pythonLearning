@@ -1,22 +1,22 @@
 # Connect - Social Media Platform PRD
 
 ## Original Problem Statement
-Build a full-stack social media website similar to Facebook with:
-- User signup/login with Google OAuth and Email
-- User search and friend request system (send/accept/reject)
-- Real-time messaging between users
-- News feed with posts, likes, and comments
-- AI Agent feature with text, code, image, and video generation with NO LIMITS
-- Admin panel for `codecraftsujan@gmail.com`
-- Public founder profile pages (About, Contact) accessible without signup
+Build a Facebook-like social media platform with:
+- User signup/login (Google OAuth + Email)
+- Friend system (search, request, accept/reject)
+- Real-time messaging + Video calls
+- News feed with posts, photos, videos
+- Stories (24hr expiry)
+- Reels (short videos)
+- AI Agent (text, code, image, video) with NO LIMITS
+- Dark/Light mode
+- Admin panel for moderation
 
 ## Founder Details
 - **Name:** Sujan Sijapati
-- **Role:** Web Developer & Cyber Security Student
+- **Role:** Web Developer & Cyber Security Enthusiast
 - **University:** University of Northampton, UK
-- **Location:** Northampton, NN1 4DX, UK
-- **Email:** info.sujansijapati@gmail.com
-- **WhatsApp:** +44 7570 503962
+- **Photo:** https://customer-assets.emergentagent.com/job_communityweb-2/artifacts/msqb1zfn_IMG_1476.jpeg
 
 ### Social Media Links
 - Facebook: https://facebook.com/sujansijapatii
@@ -25,81 +25,90 @@ Build a full-stack social media website similar to Facebook with:
 - WhatsApp: https://wa.me/447570503962
 - Support: https://buymeacoffee.com/sujansijapati
 
-## What's Been Implemented (January 10, 2026)
+## What's Been Implemented
 
 ### Public Pages (No Login Required) ✅
-- **Home Page:** 
-  - Platform introduction with founder credit
-  - Social media links
-  - "Buy Me a Coffee" support button
-  - Features overview
-  - Meet the Founder section
-  
-- **About Page:**
-  - Founder profile (Sujan Sijapati)
-  - Bio and introduction
-  - Skills & Expertise section
-  - Education details
-  - Interests
-  - All social media links
-  
-- **Contact Page:**
-  - Contact form (name, email, subject, message)
-  - Email, WhatsApp, Location info
-  - Social media links
-  - "Buy Me a Coffee" card
-  - Google Maps embed for Northampton
+- **Home Page:** Platform intro with founder credit, social links
+- **About Page:** Founder profile with YOUR PHOTO, bio, skills, stats
+- **Contact Page:** Contact form, email, WhatsApp, Google Maps
 
-### Core Social Features ✅
-- **Authentication:**
-  - Email signup/login with JWT tokens
-  - Google OAuth integration via Emergent
-  - Session management with cookies
-  
-- **News Feed:**
-  - Create posts with text content
-  - View all posts or friends-only feed
-  - Like/unlike posts
-  - Comment on posts
-  - Delete posts
-  
-- **Friends System:**
-  - Search users by name/email
-  - Send friend requests
-  - Accept/reject requests
-  - View friends list
-  - Unfriend users
-  
-- **Messaging:**
-  - Direct messages between users
-  - Conversation list
-  - Unread message count
-  
-- **User Profiles:**
-  - View/edit profiles
-  - Bio, avatar
-  - Post count, friend count
+### Authentication ✅
+- Email signup/login with JWT
+- Google OAuth integration
+- Forgot Password flow (reset code)
+- Settings page (change password, username, bio)
 
-### AI Assistant (No Limits!) ✅
-- **Text Generation:** GPT-5.2
-- **Code Generation:** GPT-5.2
-- **Image Generation:** gpt-image-1
-- **Video Generation:** Sora 2
+### Navigation (Facebook-style) ✅
+- Center icons: Feed, Friends, Messages, Reels, AI
+- Search bar
+- Notifications bell
+- Theme toggle (dark/light mode)
+- User menu with avatar
 
-### Admin Features ✅
+### Feed Features ✅
+- Create posts with text
+- Photo upload (up to 10MB)
+- Video upload (up to 50MB)
+- Like/Unlike posts
+- Comments
+- Delete posts
+
+### Stories (24hr) ✅
+- Add Story button
+- Upload image/video
+- Story viewer with progress bars
+- Auto-expire after 24 hours
+
+### Reels ✅
+- TikTok-style vertical feed
+- Create Reel button
+- Like, comment, share
+- Scroll navigation
+
+### Friends System ✅
+- Search users
+- Send friend requests
+- Accept/reject requests
+- View friends list
+- Unfriend
+
+### Messaging ✅
+- Conversations list
+- Direct messages
+- Unread count
+- Real-time polling
+
+### Notifications ✅
+- Friend request received
+- Friend request accepted
+- Post liked
+- Post commented
+- New message
+- Mark as read/unread
+- Delete notifications
+
+### AI Assistant (NO LIMITS!) ✅
+- Text generation (GPT-5.2)
+- Code generation
+- Image generation (gpt-image-1)
+- Video generation (Sora 2)
+
+### Admin Panel ✅
 - Dashboard with stats
-- Contact message management
-- Post moderation
+- View/manage users
+- Block/unblock users
+- Delete posts
+- Contact messages
+
+### Theme ✅
+- Dark mode (default)
+- Light mode toggle
 
 ## Tech Stack
 - **Frontend:** React 19, Tailwind CSS, Shadcn UI
 - **Backend:** FastAPI (Python)
 - **Database:** MongoDB
 - **AI:** Emergent LLM Key
-
-## Test Results
-- **Backend:** 39/39 tests passed (100%)
-- **Frontend:** All features working (100%)
 
 ## Admin Credentials
 - **Email:** `codecraftsujan@gmail.com`
@@ -108,26 +117,24 @@ Build a full-stack social media website similar to Facebook with:
 ## Prioritized Backlog
 
 ### P0 (Completed) ✅
-- [x] Public About page for founder
-- [x] Public Contact page
-- [x] Social media links throughout
-- [x] "Buy Me a Coffee" support integration
-- [x] User authentication (email + Google OAuth)
-- [x] News feed with posts
-- [x] Like and comment system
-- [x] Friends system
-- [x] Direct messaging
-- [x] AI assistant (text, code, image, video)
-- [x] User profiles
-- [x] Admin panel
+- [x] Photo/video upload for posts
+- [x] Stories (24hr expiry)
+- [x] Reels section
+- [x] Facebook-style navigation
+- [x] Dark/Light mode
+- [x] Forgot password
+- [x] Change password/username
+- [x] All notifications
+- [x] Founder About page with photo
+- [x] Google OAuth fix
 
 ### P1 (Next Phase)
-- [ ] Real-time notifications
-- [ ] Image upload for posts
+- [ ] WebRTC video calling
+- [ ] Real-time WebSocket messaging
 - [ ] Profile picture upload
-- [ ] Projects/portfolio section
+- [ ] Enhanced admin moderation
 
 ### P2 (Future)
 - [ ] Groups/communities
-- [ ] Story/status feature
 - [ ] Live video streaming
+- [ ] Marketplace
