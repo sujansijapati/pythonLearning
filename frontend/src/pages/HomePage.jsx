@@ -4,10 +4,17 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Users, MessageCircle, Sparkles, Heart, Shield } from "lucide-react";
+import { ArrowRight, Users, MessageCircle, Sparkles, Heart, Shield, Github, Instagram, Facebook, Coffee } from "lucide-react";
 
 const HomePage = () => {
   const { user } = useAuth();
+
+  const socialLinks = [
+    { href: "https://facebook.com/sujansijapatii", icon: Facebook, label: "Facebook", color: "hover:text-blue-500" },
+    { href: "https://instagram.com/sujansijapati", icon: Instagram, label: "Instagram", color: "hover:text-pink-500" },
+    { href: "https://github.com/sujansijapati", icon: Github, label: "GitHub", color: "hover:text-white" },
+    { href: "https://wa.me/447570503962", icon: MessageCircle, label: "WhatsApp", color: "hover:text-green-500" },
+  ];
 
   const features = [
     { 
@@ -44,6 +51,7 @@ const HomePage = () => {
     <div className="min-h-screen bg-[#09090b]">
       <Navigation />
       
+      {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center px-6 pt-20">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-[120px]" />
@@ -62,12 +70,28 @@ const HomePage = () => {
             <span className="block gradient-text mt-2">Your Community</span>
           </h1>
 
-          <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 animate-fade-in-up stagger-2">
-            A social platform where you can connect with friends, share your thoughts, 
-            and explore unlimited AI capabilities. Join us today!
+          <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-8 animate-fade-in-up stagger-2">
+            A social platform built by <Link to="/about" className="text-indigo-400 hover:text-indigo-300 font-medium">Sujan Sijapati</Link> where you can connect with friends, share your thoughts, 
+            and explore unlimited AI capabilities.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-3">
+          {/* Social Links */}
+          <div className="flex items-center justify-center gap-3 mb-10 animate-fade-in-up stagger-3">
+            {socialLinks.map((social) => (
+              <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer"
+                className={`w-11 h-11 rounded-xl bg-zinc-800/50 border border-zinc-700 flex items-center justify-center text-zinc-400 ${social.color} hover:border-zinc-600 transition-all hover:scale-110`}
+                title={social.label}>
+                <social.icon className="w-5 h-5" />
+              </a>
+            ))}
+            <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer"
+              className="h-11 px-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 hover:bg-amber-500/20 transition-all hover:scale-105 gap-2"
+              title="Buy Me a Coffee">
+              <Coffee className="w-5 h-5" /> Support
+            </a>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-4">
             {user ? (
               <>
                 <Link to="/feed">
@@ -88,9 +112,9 @@ const HomePage = () => {
                     Get Started <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
                 </Link>
-                <Link to="/auth">
-                  <Button variant="outline" size="lg" className="rounded-full border-zinc-700 text-zinc-300 hover:bg-white/5 px-8 py-6 text-lg" data-testid="signin-home-btn">
-                    Sign In
+                <Link to="/about">
+                  <Button variant="outline" size="lg" className="rounded-full border-zinc-700 text-zinc-300 hover:bg-white/5 px-8 py-6 text-lg" data-testid="about-founder-btn">
+                    About the Founder
                   </Button>
                 </Link>
               </>
@@ -99,6 +123,7 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Features Section */}
       <section className="py-24 px-6" id="features">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
@@ -122,7 +147,41 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Founder Section */}
       <section className="py-24 px-6 bg-zinc-900/30">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+            <div className="w-40 h-40 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-1 flex-shrink-0">
+              <div className="w-full h-full rounded-2xl bg-zinc-900 flex items-center justify-center">
+                <span className="text-6xl font-bold gradient-text">S</span>
+              </div>
+            </div>
+            <div className="text-center md:text-left">
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">Meet the Founder</h2>
+              <h3 className="text-xl text-indigo-400 mb-4">Sujan Sijapati</h3>
+              <p className="text-zinc-400 mb-6">
+                A passionate Web Developer & Cyber Security student at the University of Northampton, UK. 
+                I love building innovative web applications and exploring the intersection of technology and creativity.
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+                <Link to="/about">
+                  <Button className="bg-indigo-500 hover:bg-indigo-600 rounded-full">
+                    Learn More About Me
+                  </Button>
+                </Link>
+                <Link to="/contact">
+                  <Button variant="outline" className="border-zinc-700 text-zinc-300 rounded-full">
+                    Get in Touch
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 px-6">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500/10 border border-indigo-500/30 rounded-full text-indigo-400 text-sm mb-6">
             <Shield className="w-4 h-4" /> Secure & Private
