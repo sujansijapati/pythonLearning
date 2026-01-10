@@ -1,85 +1,149 @@
-# Sujan Sijapati Portfolio Website - PRD
+# Connect - Social Media Platform PRD
 
 ## Original Problem Statement
-Transform the Nexus dashboard into a personal portfolio website for Sujan Sijapati with:
-- Home, About, Contact pages
-- Reviews section where logged-in users can post reviews
-- Social media links (Facebook, Instagram, GitHub, WhatsApp)
-- Location map for Northampton NN1 4DX
+Build a full-stack social media website similar to Facebook with:
+- User signup/login with Google OAuth and Email
+- User search and friend request system (send/accept/reject)
+- Real-time messaging between users
+- News feed with posts, likes, and comments
+- AI Agent feature with text, code, image, and video generation with NO LIMITS
+- Admin panel for `codecraftsujan@gmail.com`
 
-## What's Been Implemented (January 9, 2026)
+## What's Been Implemented (January 10, 2026)
 
-### Pages
-- **Home Page**: Hero section with name, intro, social links, skills overview
-- **About Page**: Education details (BSc Web Development & Cyber Security at University of Northampton), skills grid, interests
-- **Contact Page**: Contact form, email/WhatsApp/location info, social media links, Google Maps embed
-- **Reviews Page**: Star rating system, review stats, user review submission (requires login)
-- **Auth Page**: Login/Signup for review functionality
+### Core Social Features ✅
+- **Authentication:**
+  - Email signup/login with JWT tokens
+  - Google OAuth integration via Emergent
+  - Session management with cookies
+  - Email verification flow (code logged to backend)
+  
+- **News Feed:**
+  - Create posts with text content
+  - View all posts or friends-only feed
+  - Like/unlike posts with live count
+  - Comment on posts
+  - Delete own posts (or admin can delete any)
+  
+- **Friends System:**
+  - Search for users by name or email
+  - Send friend requests
+  - Accept/reject incoming requests
+  - View friends list
+  - Unfriend users
+  
+- **Messaging:**
+  - Direct messages between users
+  - Conversation list with last message preview
+  - Unread message count
+  - Real-time message updates (polling)
+  
+- **User Profiles:**
+  - View user profiles with bio, avatar
+  - See post count and friend count
+  - Edit own profile (name, bio)
+  - Friendship status indicator
 
-### Features
-- **Social Media Integration**:
-  - Facebook: https://facebook.com/sujansijapatii
-  - Instagram: https://instagram.com/sujansijapati
-  - GitHub: https://github.com/sujansijapati
-  - WhatsApp: +44 7570 503962
+### AI Assistant (No Limits!) ✅
+- **Text Generation:** GPT-5.2 via Emergent LLM key
+- **Code Generation:** GPT-5.2 with code-specific prompts
+- **Image Generation:** OpenAI gpt-image-1 via Emergent LLM key
+- **Video Generation:** Sora 2 via Emergent LLM key
+- No usage limits - generate as much as you want!
 
-- **Contact Info**:
-  - Email: info.sujansijapati@gmail.com
-  - WhatsApp: +44 7570 503962
-  - Location: Northampton, NN1 4DX, UK
+### Admin Features ✅
+- Admin dashboard with stats (users, posts, messages)
+- View and manage contact messages
+- Delete any post (moderation)
 
-- **Reviews System**:
-  - Users must sign up/login to post reviews
-  - Star rating (1-5 stars)
-  - Review title and content
-  - Edit/Delete own review
-  - Rating distribution chart
+## Tech Stack
+- **Frontend:** React 19, Tailwind CSS, Shadcn UI
+- **Backend:** FastAPI (Python)
+- **Database:** MongoDB
+- **AI:** Emergent LLM Key (OpenAI GPT-5.2, gpt-image-1, Sora 2)
+- **Auth:** JWT + Google OAuth via Emergent
 
-### Tech Stack
-- **Frontend**: React 19, Tailwind CSS, Shadcn UI
-- **Backend**: FastAPI (Python)
-- **Database**: MongoDB
-- **Theme**: Dark theme with indigo/purple accents
+## API Endpoints
 
-### API Endpoints
-- `POST /api/auth/signup` - User registration
-- `POST /api/auth/login` - User login
+### Auth
+- `POST /api/auth/signup` - Create account
+- `POST /api/auth/login` - Login with email/password
+- `POST /api/auth/google` - Google OAuth callback
 - `GET /api/auth/me` - Get current user
-- `GET /api/reviews` - Get all reviews
-- `POST /api/reviews` - Create review (auth required)
-- `PUT /api/reviews` - Update review (auth required)
-- `DELETE /api/reviews` - Delete review (auth required)
-- `GET /api/reviews/stats` - Get review statistics
-- `POST /api/contact` - Submit contact form
+- `POST /api/auth/logout` - Logout
 
-## User Personas
-1. **Visitors**: People viewing portfolio, checking skills and background
-2. **Contacts**: People wanting to reach out via form, email, or WhatsApp
-3. **Reviewers**: People who know Sujan and want to leave a review
+### Users
+- `GET /api/users/search?q={query}` - Search users
+- `GET /api/users/{user_id}` - Get user profile
+- `PUT /api/users/profile` - Update own profile
+
+### Posts
+- `GET /api/posts?feed={all|friends}` - Get feed
+- `POST /api/posts` - Create post
+- `DELETE /api/posts/{post_id}` - Delete post
+- `POST /api/posts/{post_id}/like` - Toggle like
+- `GET /api/posts/user/{user_id}` - Get user's posts
+
+### Comments
+- `GET /api/posts/{post_id}/comments` - Get comments
+- `POST /api/posts/{post_id}/comments` - Add comment
+
+### Friends
+- `GET /api/friends` - Get friends list
+- `GET /api/friends/requests` - Get pending requests
+- `POST /api/friends/request/{user_id}` - Send request
+- `POST /api/friends/accept/{user_id}` - Accept request
+- `POST /api/friends/reject/{user_id}` - Reject request
+- `DELETE /api/friends/{user_id}` - Remove friend
+
+### Messages
+- `GET /api/messages/conversations` - Get conversations
+- `GET /api/messages/{user_id}` - Get messages with user
+- `POST /api/messages` - Send message
+
+### AI (No Limits!)
+- `POST /api/ai/generate` - Generate text/code/image/video
+
+### Contact & Admin
+- `POST /api/contact` - Send contact message
+- `GET /api/admin/stats` - Admin stats
+- `GET /api/admin/messages` - Admin messages
+
+## Test Credentials
+- **Admin:** `codecraftsujan@gmail.com` / `alima@$2526`
+
+## Test Results
+- **Backend:** 39/39 tests passed (100%)
+- **Frontend:** All features working (100%)
+- Test file: `/app/tests/test_social_media_api.py`
 
 ## Prioritized Backlog
 
-### P0 (Completed)
-- [x] Home page with personal branding
-- [x] About page with education & skills
-- [x] Contact page with form & social links
-- [x] Reviews system with authentication
-- [x] Location map integration
-- [x] WhatsApp click-to-chat
+### P0 (Completed) ✅
+- [x] User authentication (email + Google OAuth)
+- [x] News feed with posts
+- [x] Like and comment system
+- [x] Friends system (search, request, accept/reject)
+- [x] Direct messaging
+- [x] AI assistant (text, code, image, video)
+- [x] User profiles
+- [x] Admin panel
 
 ### P1 (Next Phase)
-- [ ] Add portfolio/projects section
-- [ ] Blog section for articles
-- [ ] Profile photo/avatar
-- [ ] Download CV button
+- [ ] Real-time notifications
+- [ ] WebSocket for live messaging
+- [ ] Image upload for posts
+- [ ] Profile picture upload
+- [ ] Story/status feature
 
 ### P2 (Future)
-- [ ] Dark/Light theme toggle
-- [ ] Multi-language support
-- [ ] Analytics dashboard
-- [ ] Email notifications for new contacts
+- [ ] Groups/communities
+- [ ] Events
+- [ ] Marketplace
+- [ ] Live video streaming
+- [ ] Advanced content moderation
 
 ## Next Action Items
-1. Add a Projects/Portfolio section to showcase work
-2. Add a downloadable CV/Resume
-3. Consider adding a blog section
+1. Consider adding real-time notifications for friend requests/messages
+2. Add image upload capability for posts
+3. Implement profile picture upload

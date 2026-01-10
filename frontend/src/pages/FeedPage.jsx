@@ -152,11 +152,11 @@ const FeedPage = () => {
                       className="bg-zinc-800/50 border-zinc-700 rounded-xl resize-none min-h-[80px]"
                     />
                     <div className="flex justify-between items-center mt-3">
-                      <Button variant="ghost" size="sm" className="text-zinc-500" type="button">
+                      <Button variant="ghost" size="sm" className="text-zinc-500" type="button" data-testid="add-photo-btn">
                         <Image className="w-4 h-4 mr-2" /> Photo
                       </Button>
                       <Button
-                        data-testid="post-submit-btn"
+                        data-testid="create-post-btn"
                         type="submit"
                         disabled={!newPost.trim() || posting}
                         className="rounded-full bg-indigo-500 hover:bg-indigo-600 px-6"
