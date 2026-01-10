@@ -4,7 +4,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, Github, Instagram, Facebook, MessageCircle, Sparkles, FolderOpen, Star, Coffee } from "lucide-react";
+import { ArrowRight, Github, Instagram, Facebook, MessageCircle, Sparkles, FolderOpen, Star, Coffee, MessagesSquare } from "lucide-react";
 
 const HomePage = () => {
   const { user } = useAuth();
@@ -17,6 +17,7 @@ const HomePage = () => {
   ];
 
   const features = [
+    { icon: MessagesSquare, title: "Community Chat", description: "Join chat rooms, DM others, and talk to AI", link: user ? "/chat" : "/auth", color: "text-cyan-400", bg: "bg-cyan-500/10" },
     { icon: FolderOpen, title: "Share Projects", description: "Post your projects and track your progress", link: "/projects", color: "text-indigo-400", bg: "bg-indigo-500/10" },
     { icon: Sparkles, title: "AI Assistant", description: "Generate text, code, and images with AI", link: user ? "/ai" : "/auth", color: "text-purple-400", bg: "bg-purple-500/10" },
     { icon: Star, title: "Leave Reviews", description: "Share your experience and feedback", link: "/reviews", color: "text-amber-400", bg: "bg-amber-500/10" },
@@ -60,10 +61,10 @@ const HomePage = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-4">
-            <Link to={user ? "/ai" : "/auth"}>
+            <Link to={user ? "/chat" : "/auth"}>
               <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary">
-                <Sparkles className="w-5 h-5 mr-2" />
-                Try AI Assistant
+                <MessagesSquare className="w-5 h-5 mr-2" />
+                Join Chat
               </Button>
             </Link>
             <Link to="/projects">
