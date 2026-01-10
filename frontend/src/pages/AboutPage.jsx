@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { 
   GraduationCap, MapPin, Mail, Code, Shield, Palette, 
   Github, Instagram, Facebook, MessageCircle, Coffee, ArrowRight,
-  Globe, Server, Database, Smartphone
+  Globe, Server, Database, Smartphone, Heart, Star
 } from "lucide-react";
 
 const AboutPage = () => {
@@ -33,10 +33,11 @@ const AboutPage = () => {
     "AI & Machine Learning",
     "Gaming & Esports",
     "Photography",
+    "Traveling",
   ];
 
   return (
-    <div className="min-h-screen bg-[#09090b]">
+    <div className="min-h-screen bg-[#09090b] dark:bg-[#09090b]">
       <Navigation />
 
       {/* Hero Section */}
@@ -45,19 +46,26 @@ const AboutPage = () => {
           <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
             {/* Profile Picture */}
             <div className="flex-shrink-0">
-              <div className="w-48 h-48 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-1">
-                <div className="w-full h-full rounded-2xl bg-zinc-900 flex items-center justify-center">
-                  <span className="text-7xl font-bold gradient-text">S</span>
-                </div>
+              <div className="w-52 h-52 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-1 shadow-2xl shadow-indigo-500/20">
+                <img 
+                  src="https://customer-assets.emergentagent.com/job_communityweb-2/artifacts/msqb1zfn_IMG_1476.jpeg" 
+                  alt="Sujan Sijapati"
+                  className="w-full h-full rounded-xl object-cover"
+                />
               </div>
             </div>
 
             {/* Info */}
             <div className="text-center md:text-left flex-1">
-              <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-2">
-                Sujan Sijapati
-              </h1>
-              <p className="text-xl text-indigo-400 mb-4">Web Developer & Cyber Security Student</p>
+              <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+                  Sujan Sijapati
+                </h1>
+                <span className="px-2 py-1 bg-indigo-500/20 text-indigo-400 text-xs font-medium rounded-full border border-indigo-500/30">
+                  Founder
+                </span>
+              </div>
+              <p className="text-xl text-indigo-400 mb-4">Web Developer & Cyber Security Enthusiast</p>
               
               <div className="flex flex-wrap gap-4 justify-center md:justify-start text-zinc-400 mb-6">
                 <span className="flex items-center gap-2">
@@ -70,10 +78,11 @@ const AboutPage = () => {
                 </span>
               </div>
 
-              <p className="text-zinc-400 max-w-xl mb-6">
-                Hey! I'm Sujan, a passionate developer currently pursuing BSc in Web Development & Cyber Security. 
-                I love creating innovative web applications and exploring the fascinating world of cybersecurity. 
-                This platform "Connect" is one of my projects where I combined social networking with AI capabilities.
+              <p className="text-zinc-400 max-w-xl mb-6 leading-relaxed">
+                Hey there! 👋 I'm Sujan, a tech enthusiast from Nepal 🇳🇵 currently pursuing my BSc in Web Development & Cyber Security in the UK. 
+                I'm passionate about crafting beautiful web experiences and exploring the depths of cybersecurity. 
+                <span className="text-indigo-400 font-medium"> Connect</span> is my vision of bringing people together through technology, 
+                combining social networking with cutting-edge AI capabilities. When I'm not coding, you'll find me exploring new places or capturing moments through my lens!
               </p>
 
               {/* Social Links */}
@@ -92,6 +101,28 @@ const AboutPage = () => {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-12 px-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { value: "500+", label: "Users", icon: Heart },
+              { value: "1000+", label: "Posts", icon: Star },
+              { value: "∞", label: "AI Generations", icon: Code },
+              { value: "24/7", label: "Support", icon: MessageCircle },
+            ].map((stat, index) => (
+              <Card key={index} className="bg-zinc-900/50 border-zinc-800 rounded-2xl text-center">
+                <CardContent className="p-6">
+                  <stat.icon className="w-8 h-8 text-indigo-400 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-white">{stat.value}</p>
+                  <p className="text-sm text-zinc-500">{stat.label}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
@@ -132,8 +163,9 @@ const AboutPage = () => {
                   <h3 className="text-xl font-bold text-white mb-1">BSc Web Development & Cyber Security</h3>
                   <p className="text-indigo-400 mb-2">University of Northampton, UK</p>
                   <p className="text-zinc-400">
-                    Currently studying web development technologies and cybersecurity principles. 
-                    Learning to build secure, scalable web applications while understanding potential security threats and mitigation strategies.
+                    Currently diving deep into web development technologies and cybersecurity principles. 
+                    Learning to build secure, scalable applications while understanding how to protect them from threats. 
+                    The perfect blend of creativity and security!
                   </p>
                 </div>
               </div>
@@ -145,13 +177,13 @@ const AboutPage = () => {
       {/* Interests Section */}
       <section className="py-16 px-6 bg-zinc-900/30">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-white text-center mb-12">Interests</h2>
+          <h2 className="text-3xl font-bold text-white text-center mb-12">Things I Love</h2>
           
           <div className="flex flex-wrap justify-center gap-3">
             {interests.map((interest, index) => (
               <span
                 key={index}
-                className="px-5 py-2.5 rounded-full bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-indigo-500/50 hover:text-indigo-400 transition-all"
+                className="px-5 py-2.5 rounded-full bg-zinc-800/50 border border-zinc-700 text-zinc-300 hover:border-indigo-500/50 hover:text-indigo-400 transition-all cursor-default"
               >
                 {interest}
               </span>
@@ -163,16 +195,16 @@ const AboutPage = () => {
       {/* CTA Section */}
       <section className="py-16 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Let's Connect!</h2>
+          <h2 className="text-3xl font-bold text-white mb-4">Let's Build Something Amazing!</h2>
           <p className="text-zinc-400 max-w-lg mx-auto mb-8">
-            Interested in working together or just want to say hi? 
-            Feel free to reach out through any of my social channels or the contact form.
+            Whether you have a project idea, want to collaborate, or just want to say hello - 
+            I'm always excited to connect with fellow tech enthusiasts!
           </p>
           
           <div className="flex flex-wrap gap-4 justify-center">
             <Link to="/contact">
               <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 px-8">
-                <Mail className="w-5 h-5 mr-2" /> Contact Me
+                <Mail className="w-5 h-5 mr-2" /> Get in Touch
               </Button>
             </Link>
             <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer">
