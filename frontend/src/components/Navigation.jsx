@@ -11,8 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { 
-  Menu, X, Home, User, LogOut, LogIn, 
-  MessageCircle, Sparkles, Users, Settings, Newspaper
+  Menu, X, Home, User, LogOut, LogIn, Mail,
+  MessageCircle, Sparkles, Users, Settings, Newspaper, Coffee
 } from "lucide-react";
 
 const Navigation = () => {
@@ -22,6 +22,8 @@ const Navigation = () => {
 
   const publicLinks = [
     { path: "/", label: "Home", icon: Home },
+    { path: "/about", label: "About", icon: User },
+    { path: "/contact", label: "Contact", icon: Mail },
   ];
 
   const authLinks = [
@@ -31,7 +33,10 @@ const Navigation = () => {
     { path: "/ai", label: "AI", icon: Sparkles },
   ];
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + "/");
+  const isActive = (path) => {
+    if (path === "/") return location.pathname === "/";
+    return location.pathname === path || location.pathname.startsWith(path + "/");
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass-heavy border-b border-white/10">
@@ -47,7 +52,7 @@ const Navigation = () => {
           <div className="hidden md:flex items-center gap-1">
             {publicLinks.map((link) => (
               <Link key={link.path} to={link.path}>
-                <Button variant="ghost" className={`gap-2 ${isActive(link.path) && location.pathname === "/" ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400 hover:text-white hover:bg-white/5"}`}>
+                <Button variant="ghost" className={`gap-2 ${isActive(link.path) ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400 hover:text-white hover:bg-white/5"}`}>
                   <link.icon className="w-4 h-4" />
                   {link.label}
                 </Button>
@@ -61,6 +66,12 @@ const Navigation = () => {
                 </Button>
               </Link>
             ))}
+            <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer">
+              <Button variant="ghost" className="gap-2 text-amber-400 hover:text-amber-300 hover:bg-amber-500/10">
+                <Coffee className="w-4 h-4" />
+                Support
+              </Button>
+            </a>
           </div>
 
           <div className="hidden md:flex items-center gap-3">
@@ -114,7 +125,7 @@ const Navigation = () => {
             <div className="flex flex-col gap-2">
               {publicLinks.map((link) => (
                 <Link key={link.path} to={link.path} onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="ghost" className={`w-full justify-start gap-3 ${isActive(link.path) && location.pathname === "/" ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400"}`}>
+                  <Button variant="ghost" className={`w-full justify-start gap-3 ${isActive(link.path) ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400"}`}>
                     <link.icon className="w-4 h-4" />{link.label}
                   </Button>
                 </Link>
@@ -126,6 +137,11 @@ const Navigation = () => {
                   </Button>
                 </Link>
               ))}
+              <a href="https://buymeacoffee.com/sujansijapati" target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="ghost" className="w-full justify-start gap-3 text-amber-400">
+                  <Coffee className="w-4 h-4" />Support Me
+                </Button>
+              </a>
               {user ? (
                 <>
                   <Link to={`/profile/${user.id}`} onClick={() => setMobileMenuOpen(false)}>
