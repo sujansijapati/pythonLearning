@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { 
   Menu, X, Home, User, Mail, Star, LogOut, LogIn, Github, Instagram, Facebook, 
-  MessageCircle, Sparkles, FolderOpen, Settings
+  MessageCircle, Sparkles, FolderOpen, Settings, MessagesSquare
 } from "lucide-react";
 
 const Navigation = () => {
@@ -58,12 +58,20 @@ const Navigation = () => {
               </Link>
             ))}
             {user && (
-              <Link to="/ai">
-                <Button variant="ghost" className={`gap-2 ${isActive("/ai") ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400 hover:text-white hover:bg-white/5"}`}>
-                  <Sparkles className="w-4 h-4" />
-                  AI
-                </Button>
-              </Link>
+              <>
+                <Link to="/chat">
+                  <Button variant="ghost" className={`gap-2 ${isActive("/chat") ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400 hover:text-white hover:bg-white/5"}`}>
+                    <MessagesSquare className="w-4 h-4" />
+                    Chat
+                  </Button>
+                </Link>
+                <Link to="/ai">
+                  <Button variant="ghost" className={`gap-2 ${isActive("/ai") ? "text-indigo-400 bg-indigo-500/10" : "text-zinc-400 hover:text-white hover:bg-white/5"}`}>
+                    <Sparkles className="w-4 h-4" />
+                    AI
+                  </Button>
+                </Link>
+              </>
             )}
           </div>
 
@@ -99,6 +107,9 @@ const Navigation = () => {
                       <DropdownMenuItem className="cursor-pointer"><Settings className="w-4 h-4 mr-2" />Admin Panel</DropdownMenuItem>
                     </Link>
                   )}
+                  <Link to="/chat">
+                    <DropdownMenuItem className="cursor-pointer"><MessagesSquare className="w-4 h-4 mr-2" />Chat Room</DropdownMenuItem>
+                  </Link>
                   <Link to="/ai">
                     <DropdownMenuItem className="cursor-pointer"><Sparkles className="w-4 h-4 mr-2" />AI Assistant</DropdownMenuItem>
                   </Link>
