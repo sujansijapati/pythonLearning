@@ -249,7 +249,7 @@ async def login(credentials: UserLogin, response: Response):
 
 @api_router.post("/auth/google")
 async def google_auth(session_id: str, response: Response):
-    logger.info(f"Google auth attempt with session_id: {session_id}")
+    logger.info(f"Google auth attempt with session_id: {session_id[:20]}...")
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             res = await client.get(
@@ -264,7 +264,7 @@ async def google_auth(session_id: str, response: Response):
             raise HTTPException(status_code=401, detail="Invalid or expired session. Please try again.")
         
         data = res.json()
-        logger.info(f"Session data: {data}")
+        logger.info(f"Session data received for: {data.get('email', 'unknown')}")
         email = data.get("email")
         name = data.get("name")
         picture = data.get("picture")
@@ -277,11 +277,14 @@ async def google_auth(session_id: str, response: Response):
             if user.get("blocked"):
                 raise HTTPException(status_code=403, detail="Account blocked")
             user_id = user["id"]
-            await db.users.update_one({"id": user_id}, {"$set": {"avatar": picture, "name": name}})
+            update_data = {"avatar": picture}
+            if name:
+                update_data["name"] = name
+            await db.users.update_one({"id": user_id}, {"$set": update_data})
         else:
             user_id = str(uuid.uuid4())
             await db.users.insert_one({
-                "id": user_id, "name": name, "email": email, "password": None,
+                "id": user_id, "name": name or email.split("@")[0], "email": email, "password": None,
                 "avatar": picture, "bio": None, "role": "user", "email_verified": True,
                 "auth_provider": "google", "created_at": datetime.now(timezone.utc).isoformat()
             })
