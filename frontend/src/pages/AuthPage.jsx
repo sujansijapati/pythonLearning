@@ -29,7 +29,7 @@ const AuthPage = () => {
 
   useEffect(() => {
     if (user) {
-      const from = location.state?.from?.pathname || "/feed";
+      const from = location.state?.from?.pathname || "/friends";
       navigate(from, { replace: true });
     }
   }, [user, navigate, location]);
@@ -54,7 +54,7 @@ const AuthPage = () => {
       setUser(userData);
       toast.success("Logged in with Google!");
       window.history.replaceState({}, document.title, "/auth");
-      navigate("/feed", { replace: true });
+      navigate("/friends", { replace: true });
     } catch (error) {
       console.error("Google auth error:", error);
       toast.error(error.response?.data?.detail || "Google login failed. Please try again.");
@@ -131,7 +131,7 @@ const AuthPage = () => {
     setLoading(true);
     try {
       await login(loginData.email, loginData.password);
-      const from = location.state?.from?.pathname || "/feed";
+      const from = location.state?.from?.pathname || "/friends";
       navigate(from, { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.detail || "Login failed");
@@ -185,7 +185,7 @@ const AuthPage = () => {
     setLoading(true);
     try {
       await signup(signupData.name, signupData.email, signupData.password);
-      navigate("/feed", { replace: true });
+      navigate("/friends", { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.detail || "Signup failed");
     } finally {
