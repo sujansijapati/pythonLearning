@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { 
   Menu, X, Home, User, LogOut, LogIn, Mail, Bell, Search,
-  MessageCircle, Sparkles, Users, Settings, Video, Moon, Sun,
-  Newspaper, Coffee, Film, MoreHorizontal, Shield
+  MessageCircle, Sparkles, Users, Settings, Moon, Sun,
+  Coffee, MoreHorizontal, Shield
 } from "lucide-react";
 
 const Navigation = () => {
@@ -35,10 +35,9 @@ const Navigation = () => {
   };
 
   const mainNavItems = [
-    { path: "/feed", icon: Home, label: "Feed", protected: true },
     { path: "/friends", icon: Users, label: "Friends", protected: true },
     { path: "/messages", icon: MessageCircle, label: "Messages", protected: true },
-    { path: "/reels", icon: Film, label: "Reels", protected: true },
+    { path: "/notifications", icon: Bell, label: "Notifications", protected: true },
     { path: "/ai", icon: Sparkles, label: "AI", protected: true },
   ];
 
