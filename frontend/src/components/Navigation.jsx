@@ -52,7 +52,7 @@ const Navigation = () => {
         <div className="flex items-center justify-between h-14">
           {/* Left: Logo & Search */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            <Link to={user ? "/feed" : "/"} className="flex items-center gap-2">
+            <Link to={user ? "/friends" : "/"} className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
                 S
               </div>
