@@ -34,13 +34,16 @@ const AuthPage = () => {
     }
   }, [user, navigate, location]);
 
-  // Handle Google OAuth callback
+  // Handle Google OAuth callback - check hash for session_id
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session_id");
-
-    if (sessionId) {
-      handleGoogleCallback(sessionId);
+    const hash = window.location.hash;
+    if (hash && hash.includes('session_id=')) {
+      const sessionId = hash.split('session_id=')[1]?.split('&')[0];
+      if (sessionId) {
+        handleGoogleCallback(sessionId);
+        // Clear the hash
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     }
   }, []);
 
