@@ -249,39 +249,54 @@ async def login(credentials: UserLogin, response: Response):
 
 @api_router.post("/auth/google")
 async def google_auth(session_id: str, response: Response):
-    async with httpx.AsyncClient() as client:
-        res = await client.get(
-            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
-            headers={"X-Session-ID": session_id}
-        )
-    
-    if res.status_code != 200:
-        raise HTTPException(status_code=401, detail="Invalid session")
-    
-    data = res.json()
-    email = data.get("email")
-    name = data.get("name")
-    picture = data.get("picture")
-    
-    user = await db.users.find_one({"email": email})
-    if user:
-        if user.get("blocked"):
-            raise HTTPException(status_code=403, detail="Account blocked")
-        user_id = user["id"]
-        await db.users.update_one({"id": user_id}, {"$set": {"avatar": picture, "name": name}})
-    else:
-        user_id = str(uuid.uuid4())
-        await db.users.insert_one({
-            "id": user_id, "name": name, "email": email, "password": None,
-            "avatar": picture, "bio": None, "role": "user", "email_verified": True,
-            "auth_provider": "google", "created_at": datetime.now(timezone.utc).isoformat()
-        })
-    
-    token = create_token(user_id)
-    set_auth_cookie(response, token)
-    
-    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
-    return {"token": token, "user": user}
+    logger.info(f"Google auth attempt with session_id: {session_id}")
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            res = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": session_id}
+            )
+        
+        logger.info(f"Session data response status: {res.status_code}")
+        
+        if res.status_code != 200:
+            logger.error(f"Failed to get session data: {res.text}")
+            raise HTTPException(status_code=401, detail="Invalid or expired session. Please try again.")
+        
+        data = res.json()
+        logger.info(f"Session data: {data}")
+        email = data.get("email")
+        name = data.get("name")
+        picture = data.get("picture")
+        
+        if not email:
+            raise HTTPException(status_code=401, detail="Could not get email from Google")
+        
+        user = await db.users.find_one({"email": email})
+        if user:
+            if user.get("blocked"):
+                raise HTTPException(status_code=403, detail="Account blocked")
+            user_id = user["id"]
+            await db.users.update_one({"id": user_id}, {"$set": {"avatar": picture, "name": name}})
+        else:
+            user_id = str(uuid.uuid4())
+            await db.users.insert_one({
+                "id": user_id, "name": name, "email": email, "password": None,
+                "avatar": picture, "bio": None, "role": "user", "email_verified": True,
+                "auth_provider": "google", "created_at": datetime.now(timezone.utc).isoformat()
+            })
+        
+        token = create_token(user_id)
+        set_auth_cookie(response, token)
+        
+        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
+        logger.info(f"Google auth successful for {email}")
+        return {"token": token, "user": user}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Google auth error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Google login failed: {str(e)}")
 
 @api_router.post("/auth/forgot-password")
 async def forgot_password(data: PasswordReset):
