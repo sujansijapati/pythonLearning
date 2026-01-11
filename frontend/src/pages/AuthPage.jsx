@@ -65,9 +65,9 @@ const AuthPage = () => {
   };
 
   const handleGoogleLogin = () => {
-    // Use the correct redirect URL format
-    const currentUrl = window.location.origin + "/auth";
-    window.location.href = `https://demobackend.emergentagent.com/auth/v1/env/oauth/google?redirect_url=${encodeURIComponent(currentUrl)}`;
+    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    const redirectUrl = window.location.origin + '/auth';
+    window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
   };
 
   const handleForgotPassword = async (e) => {
