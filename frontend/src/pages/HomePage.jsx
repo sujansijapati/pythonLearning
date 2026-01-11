@@ -94,9 +94,9 @@ const HomePage = () => {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up stagger-4">
             {user ? (
               <>
-                <Link to="/feed">
-                  <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary" data-testid="go-to-feed-btn">
-                    Go to Feed <ArrowRight className="w-5 h-5 ml-2" />
+                <Link to="/friends">
+                  <Button size="lg" className="rounded-full bg-indigo-500 hover:bg-indigo-600 text-white px-8 py-6 text-lg transition-all hover:scale-105 glow-primary" data-testid="go-to-friends-btn">
+                    Go to Friends <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
                 </Link>
                 <Link to="/ai">
