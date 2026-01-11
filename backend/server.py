@@ -779,7 +779,7 @@ async def ai_generate(req: AIRequest, request: Request, credentials: HTTPAuthori
     elif req.type == "video":
         from emergentintegrations.llm.openai.video_generation import OpenAIVideoGeneration
         video_gen = OpenAIVideoGeneration(api_key=EMERGENT_LLM_KEY)
-        video_bytes = video_gen.text_to_video(prompt=req.prompt, model="sora-2", size="1280x720", duration=5, max_wait_time=600)
+        video_bytes = video_gen.text_to_video(prompt=req.prompt, model="sora-2", size="1280x720", duration=4, max_wait_time=600)
         if video_bytes:
             return {"type": "video", "content": req.prompt, "media_url": f"data:video/mp4;base64,{base64.b64encode(video_bytes).decode()}"}
         raise HTTPException(status_code=500, detail="Video generation failed")
